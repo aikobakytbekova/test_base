@@ -1,0 +1,420 @@
+const MRP = 4325;
+const DEDUCTION_30MRP = 30 * MRP; // 129 750 тг
+
+// 1. База проводок
+const POSTINGS = [
+  // ЗП и налоги
+  { cat: "ЗП и налоги", name: "Начисление З/П", spec: "111, 131, 132", dt: "7010", kt: "3241", note: "Оплата: 3241 – 1091" },
+  { cat: "ЗП и налоги", name: "ОПВ 10%", spec: "111, 131", dt: "3241", kt: "3142", note: "Перечисление: 3142 – 1091" },
+  { cat: "ЗП и налоги", name: "ИПН (ЗП−ОПВ−ВОСМС−30 МРП)×10%", spec: "111, 131", dt: "3241", kt: "3121", note: "Перечисление: 3121 – 1091" },
+  { cat: "ЗП и налоги", name: "Исполнительный лист (%)", spec: "111, 131", dt: "3241", kt: "3242", note: "Перечисление: 3242 – 1091" },
+  { cat: "ЗП и налоги", name: "Профсоюз 1%", spec: "111, 131", dt: "3241", kt: "3245", note: "Перечисление: 3245 – 1091" },
+  { cat: "ЗП и налоги", name: "Нур-Отан / Аманат", spec: "111, 131", dt: "3241", kt: "3248", note: "Перечисление: 3248 – 1091" },
+  { cat: "ЗП и налоги", name: "Начисление СН 6%", spec: "121, 135", dt: "7040", kt: "3122", note: "Перечисление: 3122 – 1091" },
+  { cat: "ЗП и налоги", name: "Начисление СО 5%", spec: "122, 135", dt: "7040", kt: "3141", note: "Перечисление: 3141 – 1091" },
+  { cat: "ЗП и налоги", name: "ООСМС 3%", spec: "124, 135", dt: "7150", kt: "3151", note: "Перечисление: 3151 – 1091" },
+  { cat: "ЗП и налоги", name: "ВОСМС 2%", spec: "111, 131", dt: "3152", kt: "1091", note: "Перечисление удержанного ВОСМС" },
+  { cat: "ЗП и налоги", name: "ОПВР 3,5%", spec: "116", dt: "7032", kt: "3144", note: "Обязательные пенсионные взносы работодателя" },
+
+  // Больничный и подотчет
+  { cat: "Больничный и подотчет", name: "Начисление Б/л", spec: "121, 135", dt: "3244", kt: "3241", note: "Макс. 25 МРП (108 125 ₸)" },
+  { cat: "Больничный и подотчет", name: "Зачет Б/л за счет СН", spec: "121, 135", dt: "3122", kt: "3244", note: "Уменьшение СН" },
+  { cat: "Больничный и подотчет", name: "Перечисление Б/л", spec: "121, 135", dt: "3241", kt: "1091", note: "Выплата работнику" },
+  { cat: "Больничный и подотчет", name: "Перечисление подотчетных сумм", spec: "136, 161, 162", dt: "1261", kt: "1091", note: "Выдача ДС подотчет" },
+  { cat: "Больничный и подотчет", name: "Начисление подотчетных сумм", spec: "136, 161, 162", dt: "7070", kt: "1261", note: "Расходы на командировки" },
+  { cat: "Больничный и подотчет", name: "Перечисление на корп. счет", spec: "161, 162", dt: "1020", kt: "1091", note: "Командировочные расходы" },
+  { cat: "Больничный и подотчет", name: "Подотчет из кассы", spec: "—", dt: "1261", kt: "1010", note: "Выдача наличными" },
+  { cat: "Больничный и подотчет", name: "Канцтовары от подотчетного лица", spec: "149", dt: "1316", kt: "1261", note: "Оприходование запасов" },
+
+  // КСН (1040)
+  { cat: "КСН (1040)", name: "С КСН платных услуг → в кассу ГУ", spec: "—", dt: "1010", kt: "1042", note: "Пополнение кассы" },
+  { cat: "КСН (1040)", name: "Поступления от спонсоров", spec: "—", dt: "1041", kt: "6050", note: "Спонсорская деятельность" },
+  { cat: "КСН (1040)", name: "Поступление от покупателей", spec: "—", dt: "1042", kt: "1230", note: "Платные услуги" },
+  { cat: "КСН (1040)", name: "КСН временного размещения денег", spec: "—", dt: "1043", kt: "3271", note: "Депозит 3%" },
+  { cat: "КСН (1040)", name: "Налоговые поступления в бюджет", spec: "—", dt: "1046", kt: "1292", note: "" },
+  { cat: "КСН (1040)", name: "Неналоговые поступления в бюджет", spec: "—", dt: "1046", kt: "1293", note: "" },
+  { cat: "КСН (1040)", name: "С КСН → поставщикам", spec: "—", dt: "3210", kt: "1042", note: "Оплата услуг/товаров" },
+  { cat: "КСН (1040)", name: "Возврат с КСН врем. размещения", spec: "—", dt: "3271", kt: "1043", note: "" },
+  { cat: "КСН (1040)", name: "Возврат излишне уплач. налогов", spec: "—", dt: "3281", kt: "1046", note: "НДС: 3282–1046" },
+
+  // ТМЗ и поступления
+  { cat: "ТМЗ и поступления", name: "Приобретение медикаментов", spec: "142", dt: "1313", kt: "3210", note: "Списание: 7060 – 1300" },
+  { cat: "ТМЗ и поступления", name: "Приобретение продуктов питания", spec: "141", dt: "1314", kt: "3210", note: "" },
+  { cat: "ТМЗ и поступления", name: "Приобретение ГСМ", spec: "144", dt: "1315", kt: "3210", note: "" },
+  { cat: "ТМЗ и поступления", name: "Приобретение прочих запасов", spec: "149", dt: "1316", kt: "3210", note: "Хоз. материалы" },
+  { cat: "ТМЗ и поступления", name: "Спецодежда (списание)", spec: "143", dt: "7060", kt: "1317", note: "Предметы инд. пользования" },
+  { cat: "ТМЗ и поступления", name: "Оплата коммунальных услуг", spec: "151", dt: "7080", kt: "3210", note: "В спр. также 3210–7020" },
+  { cat: "ТМЗ и поступления", name: "Оплата услуг связи", spec: "152", dt: "7080", kt: "3210", note: "" },
+  { cat: "ТМЗ и поступления", name: "Оплата транспортных услуг", spec: "153", dt: "7140", kt: "3210", note: "" },
+  { cat: "ТМЗ и поступления", name: "Оплата прочих услуг и работ", spec: "159", dt: "7140", kt: "3210", note: "" },
+  { cat: "ТМЗ и поступления", name: "Текущий ремонт", spec: "159", dt: "3210", kt: "7090", note: "" },
+
+  // ОС и ДА
+  { cat: "ОС и ДА", name: "Перечисление ДА", spec: "411, 414, 419", dt: "3210", kt: "1091", note: "Оплата поставщику" },
+  { cat: "ОС и ДА", name: "Поступление счет-фактура ДА", spec: "411, 414, 419", dt: "2300", kt: "3210", note: "Здания 2320, Авто 2350, Обор. 2360" },
+  { cat: "ОС и ДА", name: "Амортизация ОС / ДА", spec: "411, 414, 419", dt: "7110 / 2300", kt: "2391", note: "Закрытие месяца" },
+  { cat: "ОС и ДА", name: "Списание ОС / ДА", spec: "411, 414, 419", dt: "7420", kt: "2300 / 2360", note: "" },
+  { cat: "ОС и ДА", name: "Кап. ремонт / модернизация", spec: "421", dt: "2411", kt: "3210", note: "Незавершенное строительство" },
+  { cat: "ОС и ДА", name: "Увеличение стоимости ОС после модернизации", spec: "421, 431", dt: "2330", kt: "2411", note: "К учету" },
+
+  // Финансирование
+  { cat: "Финансирование", name: "Текущая деятельность", spec: "111–722", dt: "6010", kt: "1091", note: "МЕМО 2" },
+  { cat: "Финансирование", name: "Капитальные вложения", spec: "411–414, 419, 42x", dt: "6020", kt: "1092", note: "МЕМО 2" },
+  { cat: "Финансирование", name: "Трансферты (финансирование)", spec: "322", dt: "6031", kt: "1093", note: "МЕМО 2" },
+  { cat: "Финансирование", name: "Субсидии", spec: "311", dt: "6040", kt: "1094", note: "МЕМО 3" }
+];
+
+// 2. Ставки налогов по категориям
+const TAX_CATEGORIES = [
+  ["Обычный сотрудник", "10%", "(ЗП−ОПВ−30МРП−ВОСМС)×10%", "2%", "(ЗП−ОПВ)×5%", "(ЗП−ОПВ−ВОСМС)×6%", "3%", "3,5%"],
+  ["Родитель, опекун (Инв.)", "10%", "Вычет 882 МРП/год", "2%", "(ЗП−ОПВ)×5%", "(ЗП−ОПВ−ВОСМС)×6%", "3%", "3,5%"],
+  ["Инвалид 1–2 гр. (Срок)", "10%", "Вычет 5000 МРП/год", "0", "0", "(ЗП−ОПВ−ВОСМС)×6%", "0", "3,5%"],
+  ["Инвалид 3 гр. (Срок)", "10%", "Вычет 882 МРП/год", "0", "0", "(ЗП−ОПВ−ВОСМС)×6%", "0", "3,5%"],
+  ["Инвалид 1–2 гр. (Б/с)", "0", "Вычет 5000 МРП/год", "0", "0", "(ЗП−ОПВ−ВОСМС)×6%", "0", "0"],
+  ["Инвалид 3 гр. (Б/с)", "0", "Вычет 882 МРП/год", "0", "0", "(ЗП−ОПВ−ВОСМС)×6%", "0", "0"],
+  ["Пенсионер по возрасту", "0", "(ЗП−ОПВ−30МРП−ВОСМС)×10%", "0", "0", "(ЗП−ОПВ−ВОСМС)×6%", "0", "0"],
+  ["Пенсионер по выслуге лет", "0", "(ЗП−ОПВ−30МРП−ВОСМС)×10%", "0", "(ЗП−ОПВ)×5%", "(ЗП−ОПВ−ВОСМС)×6%", "0", "0"],
+  ["Студент", "0", "(ЗП−ОПВ−30МРП−ВОСМС)×10%", "0", "(ЗП−ОПВ)×5%", "(ЗП−ОПВ−ВОСМС)×6%", "0", "0"],
+  ["Многодетная мать с медалью", "0", "(ЗП−ОПВ−30МРП−ВОСМС)×10%", "0", "(ЗП−ОПВ)×5%", "(ЗП−ОПВ−ВОСМС)×6%", "0", "0"]
+];
+
+// 3. Специфики
+const SPECIFICS = [
+  ["111", "Оплата труда"],
+  ["112", "Дополнительные денежные выплаты"],
+  ["113", "Компенсационные выплаты"],
+  ["116", "ОПВР"],
+  ["121", "Социальный налог (СН)"],
+  ["122", "Социальные отчисления (СО)"],
+  ["123", "Взносы на обязательное страхование (ВОС)"],
+  ["124", "Отчисления на ОСМС (ООСМС)"],
+  ["131", "Оплата труда технического персонала"],
+  ["135", "Взносы работодателя по тех. персоналу"],
+  ["136", "Командировочные тех. персонала"],
+  ["141", "Приобретение продуктов питания (ТМЗ)"],
+  ["142", "Приобретение медикаментов"],
+  ["143", "Спецформа и ее ремонт"],
+  ["144", "Приобретение топлива (ГСМ)"],
+  ["149", "Приобретение прочих запасов"],
+  ["151", "Оплата коммунальных услуг"],
+  ["152", "Оплата услуг связи"],
+  ["153", "Оплата транспортных услуг"],
+  ["154", "Оплата аренды за помещение"],
+  ["159", "Оплата прочих услуг и работ"],
+  ["161", "Командировка (внутри страны)"],
+  ["162", "Командировка (за рубеж)"],
+  ["163", "Фонд всеобщего обяз. ср. образования"],
+  ["167", "Особые затраты"],
+  ["169", "Прочие текущие затраты"],
+  ["311", "Субсидии юридическим лицам"],
+  ["322", "Трансферты физическим лицам"],
+  ["331", "Субвенции (целевые)"],
+  ["338", "Возврат целевых трансфертов"],
+  ["411", "Приобретение земли"],
+  ["412", "Приобретение зданий, сооружений"],
+  ["413", "Приобретение транспортных средств"],
+  ["414", "Приобретение машин, оборудования"],
+  ["418", "Материально-техническое оснащение"],
+  ["419", "Приобретение прочих основных средств"],
+  ["421", "Кап. ремонт / модернизация"],
+  ["431", "Строительство объектов и реконструкция"]
+];
+
+const MEMOS = [
+  "1) Кассовые операции", "2) Доход — расход", "3) КСН", "4) ЖОҚ",
+  "5) ЗП и стипендия", "6) Поставщик", "7) Аванс платеж (1410–1420)", "8) Командировка",
+  "9) Основные средства (2300)", "10) Спецодежда", "11) Продукты (приход)", "12) Продукты (расход)",
+  "13) Запасы (1300)", "14) Родительская плата", "15) Доход необменных опер.", "16) Реализация (6110)",
+  "17) Управление активом (6210–6220)", "18) Прочие доходы (6300)", "19) Операц. расход (7000–7200)", "20) Бюджетные платежи"
+];
+
+const DDS_ROWS = [
+  ["Выплаты по ЗП", "ЗП, отпускные, премия, Б/л, леч. пос.", "3241"],
+  ["Налоги в бюджет", "ИПН / СН / Эмиссия", "3121 / 3122 / 3123"],
+  ["Поставщикам за услуги", "Услуги, ТМЗ", "3210"],
+  ["Долгосрочные активы", "Поставщики 400 специфики (414 и др.)", "3210–1092"],
+  ["Командировочные", "Подотчетные лица", "1261"],
+  ["Профвзносы / Нур-Отан", "Удержания из ЗП", "3245 / 3248"],
+  ["СО / ОСМС", "Отчисления", "3141 / 3151"],
+  ["КСН Депозит", "Временное размещение", "1043–3271"],
+  ["КСН МСУ", "Местное самоуправление", "1044–6083"],
+  ["Кап. вложения", "Финансирование", "6020–1092"],
+  ["Субсидии (311)", "Поступление", "6040–1094"]
+];
+
+// 4. Тест на 30 вопросов
+const QUIZ_QUESTIONS = [
+  { cat: "Проводки", q: "Какая проводка отражает начисление заработной платы?", opts: ["Дт 7010 – Кт 3241", "Дт 3241 – Кт 7010", "Дт 7040 – Кт 3122", "Дт 3241 – Кт 1091"], a: 0 },
+  { cat: "Проводки", q: "Какая проводка отражает удержание ОПВ 10%?", opts: ["Дт 3241 – Кт 3121", "Дт 3241 – Кт 3142", "Дт 7040 – Кт 3141", "Дт 3142 – Кт 7010"], a: 1 },
+  { cat: "Проводки", q: "Какой счет кредитуется при удержании ИПН из ЗП?", opts: ["3122", "3121", "3142", "3152"], a: 1 },
+  { cat: "Специфики", q: "Какая специфика используется для оплаты труда основного персонала?", opts: ["112", "111", "121", "131"], a: 1 },
+  { cat: "Специфики", q: "Какая специфика соответствует ОПВР (3,5%)?", opts: ["113", "116", "124", "135"], a: 1 },
+  { cat: "Специфики", q: "Какая специфика отвечает за приобретение ГСМ?", opts: ["141", "142", "144", "149"], a: 2 },
+  { cat: "Счета", q: "Какому счету соответствует Топливо (ГСМ) в группе ТМЗ?", opts: ["1313", "1314", "1315", "1316"], a: 2 },
+  { cat: "Счета", q: "Какому счету соответствуют Продукты питания?", opts: ["1313", "1314", "1316", "1319"], a: 1 },
+  { cat: "Счета", q: "Какому счету соответствуют Медикаменты?", opts: ["1311", "1312", "1313", "1314"], a: 2 },
+  { cat: "Проводки", q: "Какая проводка делается при начислении социального налога (СН 6%)?", opts: ["Дт 7040 – Кт 3122", "Дт 7040 – Кт 3141", "Дт 7150 – Кт 3151", "Дт 3241 – Кт 3122"], a: 0 },
+  { cat: "Проводки", q: "Какая проводка отражает начисление СО 5%?", opts: ["Дт 7040 – Кт 3122", "Дт 7040 – Кт 3141", "Дт 7032 – Кт 3144", "Дт 3241 – Кт 3141"], a: 1 },
+  { cat: "Проводки", q: "Какая проводка используется для начисления ООСМС 3%?", opts: ["Дт 7150 – Кт 3151", "Дт 7040 – Кт 3152", "Дт 3152 – Кт 1091", "Дт 3241 – Кт 3151"], a: 0 },
+  { cat: "Налоги", q: "Чему равен стандартный ежемесячный вычет по ИПН (30 МРП) при МРП 4 325 ₸?", opts: ["108 125 ₸", "129 750 ₸", "140 790 ₸", "90 000 ₸"], a: 1 },
+  { cat: "Налоги", q: "Какой максимальный размер больничного в месяц (кроме производственной травмы)?", opts: ["15 МРП", "25 МРП (108 125 ₸)", "30 МРП", "50 МРП"], a: 1 },
+  { cat: "Налоги", q: "Сколько процентов составляет ОПВР?", opts: ["1,5%", "2,5%", "3,5%", "5%"], a: 2 },
+  { cat: "Налоги", q: "Платит ли ОПВ пенсионер по возрасту?", opts: ["Да, 10%", "Нет, 0%", "Только 5%", "По желанию"], a: 1 },
+  { cat: "Специфики", q: "Какая специфика используется для оплаты коммунальных услуг?", opts: ["151", "152", "153", "159"], a: 0 },
+  { cat: "Специфики", q: "Какая специфика отвечает за приобретение машин и оборудования?", opts: ["411", "412", "413", "414"], a: 3 },
+  { cat: "Специфики", q: "Какая специфика используется для командировок внутри страны?", opts: ["136", "161", "162", "169"], a: 1 },
+  { cat: "Специфики", q: "Какая специфика обозначает субсидии юридическим лицам?", opts: ["311", "322", "331", "338"], a: 0 },
+  { cat: "Приказы", q: "Какой приказ утверждает План счетов бухучета государственных учреждений РК?", opts: ["Приказ № 170", "Приказ № 393", "Приказ № 1193", "Приказ № 409"], a: 0 },
+  { cat: "Приказы", q: "Какой приказ регулирует систему оплаты труда гражданских служащих?", opts: ["Приказ № 170", "Приказ № 393", "Приказ № 1193", "Приказ № 1127"], a: 2 },
+  { cat: "4-20", q: "Что означает знак «–» (минус) при сверке формы 4-20?", opts: ["Переплата", "Счет к оплате отсутствует / не проведен", "Возврат не посажен", "Все верно"], a: 1 },
+  { cat: "4-20", q: "Какой код отчета используют для возврата по ЗП?", opts: ["5-15А", "5-17", "5-56", "2-38"], a: 2 },
+  { cat: "4-20", q: "Какой код отчета используется для возврата СН и ИПН?", opts: ["5-56", "5-57", "2-38", "4-09"], a: 2 },
+  { cat: "КСН", q: "Какой счет отвечает за КСН временного размещения денег (депозит 3%)?", opts: ["1041", "1042", "1043", "1046"], a: 2 },
+  { cat: "ОС", q: "Какой счет используется для учета транспортных средств?", opts: ["2320", "2340", "2350", "2360"], a: 2 },
+  { cat: "ОС", q: "Какой счет кредитуется при начислении амортизации ОС?", opts: ["2360", "2391", "2411", "7110"], a: 1 },
+  { cat: "МЕМО", q: "Какой номер мемориального ордера (МЕМО) соответствует «ЗП и стипендия»?", opts: ["МЕМО 1", "МЕМО 3", "МЕМО 5", "МЕМО 9"], a: 2 },
+  { cat: "Памятка", q: "Сколько дней отпуска положено в месяц техперсоналу при расчете компенсации?", opts: ["1,5 дня", "2 дня", "2,5 дня", "3 дня"], a: 1 }
+];
+
+// --- Навигация ---
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
+  document.getElementById(`tab-${tabId}`)?.classList.add("active");
+  document.querySelector(`.nav-btn[data-tab="${tabId}"]`)?.classList.add("active");
+  document.getElementById("searchResults").classList.add("hidden");
+}
+
+document.querySelectorAll(".nav-btn").forEach((btn) => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
+
+// --- Рендер таблиц ---
+function renderPostings(filterCat = "all") {
+  const tbody = document.getElementById("postingsTableBody");
+  const rows = filterCat === "all" ? POSTINGS : POSTINGS.filter((p) => p.cat === filterCat);
+  tbody.innerHTML = rows.map((p) => `
+    <tr>
+      <td>${p.cat}</td>
+      <td><b>${p.name}</b></td>
+      <td>${p.spec}</td>
+      <td><span class="code-badge">${p.dt}</span></td>
+      <td><span class="code-badge">${p.kt}</span></td>
+      <td class="muted">${p.note}</td>
+    </tr>`).join("");
+}
+
+document.querySelectorAll("#postingFilters .pill").forEach((pill) => {
+  pill.addEventListener("click", () => {
+    document.querySelectorAll("#postingFilters .pill").forEach((x) => x.classList.remove("active"));
+    pill.classList.add("active");
+    renderPostings(pill.dataset.cat);
+  });
+});
+
+function renderStaticData() {
+  document.getElementById("taxesTableBody").innerHTML = TAX_CATEGORIES.map(
+    (r) => `<tr>${r.map((c, i) => (i === 0 ? `<td><b>${c}</b></td>` : `<td>${c}</td>`)).join("")}</tr>`
+  ).join("");
+
+  document.getElementById("specificsGrid").innerHTML = SPECIFICS.map(
+    ([code, desc]) => `<div class="card"><div class="card-tag">Специфика ${code}</div><h3>${desc}</h3></div>`
+  ).join("");
+
+  document.getElementById("memoGrid").innerHTML = MEMOS.map(
+    (m) => `<div class="memo-item">${m}</div>`
+  ).join("");
+
+  document.getElementById("ddsTableBody").innerHTML = DDS_ROWS.map(
+    ([a, b, c]) => `<tr><td><b>${a}</b></td><td>${b}</td><td><span class="code-badge">${c}</span></td></tr>`
+  ).join("");
+}
+
+// --- Живой поиск ---
+document.getElementById("globalSearch").addEventListener("input", (e) => {
+  const q = e.target.value.trim().toLowerCase();
+  const box = document.getElementById("searchResults");
+  if (!q) {
+    box.classList.add("hidden");
+    return;
+  }
+  const hits = [];
+  POSTINGS.forEach((p) => {
+    if (`${p.name} ${p.spec} ${p.dt} ${p.kt} ${p.cat}`.toLowerCase().includes(q)) {
+      hits.push(`<div><b>Проводка:</b> ${p.name} — <span class="code-badge">Дт ${p.dt} / Кт ${p.kt}</span> (спец. ${p.spec})</div>`);
+    }
+  });
+  SPECIFICS.forEach(([code, desc]) => {
+    if (`${code} ${desc}`.toLowerCase().includes(q)) {
+      hits.push(`<div><b>Специфика ${code}:</b> ${desc}</div>`);
+    }
+  });
+  box.innerHTML = hits.length
+    ? hits.slice(0, 12).map((h) => `<div class="search-hit">${h}</div>`).join("")
+    : `<div class="muted">Ничего не найдено по запросу «${q}».</div>`;
+  box.classList.remove("hidden");
+});
+
+// --- Калькулятор ЗП ---
+function calculatePayroll() {
+  const salary = Math.max(0, Number(document.getElementById("calcSalary").value) || 0);
+  const cat = document.getElementById("calcCategory").value;
+  const useUnion = document.getElementById("calcUnion").checked;
+  const useAmanat = document.getElementById("calcAmanat").checked;
+
+  const noOPV = ["inv12_b", "inv3_b", "pension_age", "pension_serv", "student", "multi_mother"].includes(cat);
+  const noVOSMS = ["inv12_s", "inv3_s", "inv12_b", "inv3_b", "pension_age", "pension_serv", "student", "multi_mother"].includes(cat);
+  const noSO = ["inv12_s", "inv3_s", "inv12_b", "inv3_b", "pension_age"].includes(cat);
+  const noOOSMS = ["inv12_s", "inv3_s", "inv12_b", "inv3_b", "pension_age", "pension_serv", "student", "multi_mother"].includes(cat);
+  const noOPVR = ["inv12_b", "inv3_b", "pension_age", "pension_serv", "student", "multi_mother"].includes(cat);
+  const ipnExempt = ["parent_inv", "inv12_s", "inv3_s", "inv12_b", "inv3_b"].includes(cat);
+
+  const opv = noOPV ? 0 : salary * 0.1;
+  const vosms = noVOSMS ? 0 : salary * 0.02;
+  const ipnBase = Math.max(0, salary - opv - vosms - DEDUCTION_30MRP);
+  const ipn = ipnExempt ? 0 : ipnBase * 0.1;
+  const union = useUnion ? salary * 0.01 : 0;
+  const amanat = useAmanat ? MRP * 0.1 : 0;
+
+  const net = Math.max(0, salary - opv - vosms - ipn - union - amanat);
+
+  const so = noSO ? 0 : Math.max(0, salary - opv) * 0.05;
+  const sn = Math.max(0, salary - opv - vosms) * 0.06;
+  const oosms = noOOSMS ? 0 : salary * 0.03;
+  const opvr = noOPVR ? 0 : salary * 0.035;
+
+  const fmt = (n) => n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " ₸";
+
+  document.getElementById("calcOutput").innerHTML = `
+    <h3>Результат расчета</h3>
+    <ul class="clean-list mt-16">
+      <li><b>На руки (к выплате):</b> <span class="code-badge">${fmt(net)}</span></li>
+      <li>ОПВ (10%): ${fmt(opv)}</li>
+      <li>ВОСМС (2%): ${fmt(vosms)}</li>
+      <li>ИПН (10% с учетом вычета 30 МРП): ${fmt(ipn)} ${ipnExempt ? "(льгота по году)" : ""}</li>
+      ${useUnion ? `<li>Профсоюз (1%): ${fmt(union)}</li>` : ""}
+      ${useAmanat ? `<li>Аманат (10% от МРП): ${fmt(amanat)}</li>` : ""}
+    </ul>
+    <h3 class="mt-16">Налоги и отчисления работодателя</h3>
+    <ul class="clean-list mt-16">
+      <li>СН (6%): ${fmt(sn)}</li>
+      <li>СО (5%): ${fmt(so)}</li>
+      <li>ООСМС (3%): ${fmt(oosms)}</li>
+      <li>ОПВР (3,5%): ${fmt(opvr)}</li>
+    </ul>`;
+}
+
+// --- Логика теста на 30 вопросов ---
+let quizIndex = 0;
+let quizScore = 0;
+let currentFio = "";
+
+function startQuiz() {
+  const inputFio = document.getElementById("studentFio").value.trim();
+  if (!inputFio) {
+    alert("Пожалуйста, введи ФИО перед началом теста!");
+    return;
+  }
+  currentFio = inputFio;
+  quizIndex = 0;
+  quizScore = 0;
+  document.getElementById("quizStartCard").classList.add("hidden");
+  document.getElementById("quizResultCard").classList.add("hidden");
+  document.getElementById("quizBody").classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUIZ_QUESTIONS[quizIndex];
+  document.getElementById("quizCounter").textContent = `Вопрос ${quizIndex + 1} из ${QUIZ_QUESTIONS.length}`;
+  document.getElementById("quizLiveScore").textContent = `Верно: ${quizScore}`;
+  document.getElementById("quizProgressFill").style.width = `${(quizIndex / QUIZ_QUESTIONS.length) * 100}%`;
+  document.getElementById("quizCategory").textContent = q.cat;
+  document.getElementById("quizQuestion").textContent = q.q;
+  document.getElementById("quizFeedback").classList.add("hidden");
+  document.getElementById("quizNextBtn").classList.add("hidden");
+
+  const optsDiv = document.getElementById("quizOptions");
+  optsDiv.innerHTML = q.opts.map(
+    (opt, idx) => `<button class="quiz-opt" onclick="selectAnswer(${idx})">${opt}</button>`
+  ).join("");
+}
+
+function selectAnswer(idx) {
+  const q = QUIZ_QUESTIONS[quizIndex];
+  const buttons = document.querySelectorAll(".quiz-opt");
+  buttons.forEach((b) => (b.disabled = true));
+
+  const fb = document.getElementById("quizFeedback");
+  if (idx === q.a) {
+    quizScore++;
+    buttons[idx].classList.add("correct");
+    fb.textContent = "Верно! Отличная работа.";
+  } else {
+    buttons[idx].classList.add("wrong");
+    buttons[q.a].classList.add("correct");
+    fb.textContent = `Неверно. Правильный ответ: ${q.opts[q.a]}`;
+  }
+  fb.classList.remove("hidden");
+  document.getElementById("quizLiveScore").textContent = `Верно: ${quizScore}`;
+  document.getElementById("quizNextBtn").classList.remove("hidden");
+  document.getElementById("quizNextBtn").textContent =
+    quizIndex === QUIZ_QUESTIONS.length - 1 ? "Завершить тест" : "Следующий вопрос →";
+}
+
+async function nextQuestion() {
+  if (quizIndex < QUIZ_QUESTIONS.length - 1) {
+    quizIndex++;
+    renderQuestion();
+    return;
+  }
+  // Финиш
+  document.getElementById("quizBody").classList.add("hidden");
+  document.getElementById("quizResultCard").classList.remove("hidden");
+
+  const total = QUIZ_QUESTIONS.length;
+  const percent = Math.round((quizScore / total) * 100);
+  const grade = percent >= 90 ? "5" : percent >= 70 ? "4" : percent >= 50 ? "3" : "2";
+
+  document.getElementById("resultSubtitle").textContent = `Стажер: ${currentFio}`;
+  document.getElementById("resScore").textContent = `${quizScore}/${total}`;
+  document.getElementById("resPercent").textContent = `${percent}%`;
+  document.getElementById("resGrade").textContent = grade;
+
+  const saveMsg = document.getElementById("firebaseSaveMsg");
+  saveMsg.textContent = "Сохранение в Firebase...";
+
+  if (window.saveQuizResultToFirebase) {
+    const res = await window.saveQuizResultToFirebase({
+      fio: currentFio,
+      score: quizScore,
+      total,
+      percent,
+      grade,
+      dateClient: new Date().toLocaleString("ru-RU")
+    });
+    saveMsg.textContent = res.saved
+      ? "Результат успешно сохранен в Firebase Firestore!"
+      : `Локальный режим (не сохранено в облако): ${res.reason}`;
+  }
+}
+function applyTheme(theme) {
+  const isLight = theme === "light";
+  document.body.classList.toggle("light-theme", isLight);
+  const btn = document.getElementById("themeToggle");
+  if (btn) {
+    btn.textContent = isLight ? "Тёмная тема" : "Светлая тема";
+  }
+}
+
+function toggleTheme() {
+  const next = document.body.classList.contains("light-theme") ? "dark" : "light";
+  localStorage.setItem("kbp_theme", next);
+  applyTheme(next);
+}
+
+applyTheme(localStorage.getItem("kbp_theme") || "dark");
+// Старт
+renderPostings();
+renderStaticData();
+calculatePayroll();

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1С КБП — База знаний для стажеров</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Боковая панель -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">1С</div>
+        <div>
+          <div class="brand-title">КБП </div>
+          <div class="brand-sub">База для стажеров</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="overview">Главная / С чего начать</button>
+        <button class="nav-btn" data-tab="postings">Проводки (ЗП, КСН, ОС, ТМЗ)</button>
+        <button class="nav-btn" data-tab="taxes">Налоги и категории льгот</button>
+        <button class="nav-btn" data-tab="specifics">Специфики расходов</button>
+        <button class="nav-btn" data-tab="guides">4-20, МО, ДДС и Приказы</button>
+        <button class="nav-btn" data-tab="calc">Калькулятор ЗП</button>
+        <button class="nav-btn nav-btn-accent" data-tab="quiz">Тест на 30 вопросов</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot" id="fbStatusDot"></div>
+        <span id="fbStatusText">Firebase: ожидание</span>
+      </div>
+    </aside>
+
+    <!-- Основная область -->
+    <main class="main">
+      <header class="topbar">
+        <div class="search-wrap">
+          <input type="text" id="globalSearch" placeholder="Поиск по проводкам, счетам (1315, 3241), спецификам (111, 414)..." />
+        </div>
+        <div class="kpi-chips">
+          <span class="chip">МРП: 4 325 ₸</span>
+          <span class="chip">БДО: 17 697 ₸</span>
+          <span class="chip">30 МРП: 129 750 ₸</span>
+          <button type="button" class="btn btn-theme" id="themeToggle" onclick="toggleTheme()">Светлая тема</button>
+        </div>
+      </header>
+
+      <!-- Поисковая выдача (показывается поверх при вводе текста) -->
+      <section id="searchResults" class="search-results hidden"></section>
+
+      <!-- Вкладка: Главная -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="hero">
+          <div>
+            <span class="tag">Адаптация стажера</span>
+            <h1>База знаний 1С: КБП для госучреждений РК</h1>
+            <p>Шпаргалки по проводкам, спецификам, проверке формы 4-20, расчету зарплаты с учетом льгот и итоговое тестирование с сохранением результата в Firebase.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="switchTab('quiz')">Пройти тест (30 вопросов)</button>
+            <button class="btn btn-secondary" onclick="switchTab('calc')">Открыть калькулятор ЗП</button>
+          </div>
+        </div>
+
+        <h2 class="section-title">С чего начать сегодня</h2>
+        <div class="grid-3">
+          <div class="card clickable" onclick="switchTab('guides')">
+            <div class="card-tag">Шаг 1 · Приказы</div>
+            <h3>Нормативная база</h3>
+            <p>Изучи 3 ключевых приказа: <b>170</b> (План счетов), <b>393</b> (Правила бухучета), <b>1193</b> (Система оплаты труда).</p>
+          </div>
+          <div class="card clickable" onclick="switchTab('postings')">
+            <div class="card-tag">Шаг 2 · Проводки</div>
+            <h3>ЗП, КСН, ТМЗ и ОС</h3>
+            <p>Разберись с основными корреспонденциями счетов: от начисления оклада (7010–3241) до списания ГСМ (1315) и ОС (2300).</p>
+          </div>
+          <div class="card clickable" onclick="switchTab('quiz')">
+            <div class="card-tag">Шаг 3 · Проверка</div>
+            <h3>Итоговый тест</h3>
+            <p>Ответь на 30 вопросов. Проходной порог для уверенной «четверки» — <b>70%</b> (21 из 30). Результат уйдет в базу.</p>
+          </div>
+        </div>
+
+        <h2 class="section-title">Ключевые памятки стажеру</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Памятка по показателям и лимитам</h3>
+            <ul class="clean-list">
+              <li><b>БДО (базовый должностной оклад):</b> 17 697 ₸</li>
+              <li><b>МРП:</b> 4 325 ₸ (вычет 30 МРП = 129 750 ₸)</li>
+              <li><b>Больничный лист:</b> максимум 25 МРП в месяц (108 125 ₸); при производственной травме — без лимита.</li>
+              <li><b>Отпуск (компенсация):</b> техперсонал — 2 дня/мес., госслужащие — 2,5 дня/мес.</li>
+              <li><b>Аванс:</b> не должен превышать 50% от оклада.</li>
+              <li><b>Депозит поставщика (КСН):</b> 3%.</li>
+              <li><b>Материальная помощь:</b> облагается всеми налогами, включая СН.</li>
+              <li><b>Пособия (с 2026 года):</b> удерживается только СН.</li>
+              <li><b>Партия «Аманат»:</b> 10% от МРП.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Правила «Оборотной ведомости» и баланса</h3>
+            <ul class="clean-list">
+              <li>Счета делятся на <b>АКТИВ</b> и <b>ПАССИВ</b>.</li>
+              <li>Если сумма в оборотке с минусом (<b>красным</b>) на счетах расчетов — это переплата; черная — недоплата.</li>
+              <li>Исключение: в проводках по счетам до 3000 красный в <b>Дт</b> означает <b>НЕДОПЛАТА</b> (не переплата).</li>
+              <li><b>Подготовка к балансу:</b> полностью закрыть 4-20, провести амортизацию (через «Закрытие месяца»), списания и инвентаризацию.</li>
+              <li><b>МОЛ</b> — материально-ответственное лицо.</li>
+              <li><b>АБД</b> — администрирование базы данных.</li>
+              <li><b>Вычеты:</b> неиспользованный остаток вычета переносится на следующий месяц и суммируется с новым.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Вкладка: Проводки -->
+      <section id="tab-postings" class="tab-panel">
+        <div class="panel-header">
+          <h1>Справочник проводок</h1>
+          <div class="filter-pills" id="postingFilters">
+            <button class="pill active" data-cat="all">Все</button>
+            <button class="pill" data-cat="ЗП и налоги">ЗП и налоги</button>
+            <button class="pill" data-cat="Больничный и подотчет">Б/л и подотчет</button>
+            <button class="pill" data-cat="КСН (1040)">КСН (1040)</button>
+            <button class="pill" data-cat="ТМЗ и поступления">ТМЗ и поступления</button>
+            <button class="pill" data-cat="ОС и ДА">ОС и ДА</button>
+            <button class="pill" data-cat="Финансирование">Финансирование</button>
+          </div>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Раздел</th>
+                <th>Операция</th>
+                <th>Специфика</th>
+                <th>Дт</th>
+                <th>Кт</th>
+                <th>Примечание</th>
+              </tr>
+            </thead>
+            <tbody id="postingsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Вкладка: Налоги и льготы -->
+      <section id="tab-taxes" class="tab-panel">
+        <div class="panel-header">
+          <h1>Ставки налогов по категориям сотрудников</h1>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Категория</th>
+                <th>ОПВ</th>
+                <th>ИПН</th>
+                <th>ВОСМС</th>
+                <th>СО</th>
+                <th>СН</th>
+                <th>ООСМС</th>
+                <th>ОПВР</th>
+              </tr>
+            </thead>
+            <tbody id="taxesTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Вкладка: Специфики -->
+      <section id="tab-specifics" class="tab-panel">
+        <div class="panel-header">
+          <h1>Экономическая классификация расходов (Специфики)</h1>
+        </div>
+        <div class="grid-3" id="specificsGrid"></div>
+      </section>
+
+      <!-- Вкладка: 4-20, МО, ДДС, Приказы -->
+      <section id="tab-guides" class="tab-panel">
+        <div class="panel-header">
+          <h1>Форма 4-20, МО (1–20), ДДС и Приказы</h1>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Приказы РК (обязательно знать)</h3>
+            <ul class="clean-list">
+              <li><b>Приказ № 170</b> — Об утверждении Плана счетов бухгалтерского учета государственных учреждений.</li>
+              <li><b>Приказ № 393</b> — Об утверждении Правил ведения бухгалтерского учета в государственных учреждениях.</li>
+              <li><b>Приказ № 1193</b> — О системе оплаты труда гражданских служащих, работников организаций за счет госбюджета и казенных предприятий.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Коды возвратов и проверки (К-2 / 1С)</h3>
+            <ul class="clean-list">
+              <li><b>5-15</b> — Проверка через банк</li>
+              <li><b>5-15А</b> — Поиск по ФИО</li>
+              <li><b>5-17</b> — Счет к оплате (краткий вид)</li>
+              <li><b>5-56</b> — Возврат по ЗП</li>
+              <li><b>5-57</b> — Возврат ОПВ, ОСМС, СО</li>
+              <li><b>2-38</b> — Возврат СН, ИПН</li>
+              <li><b>4-09</b> — Возврат по заявкам, доп. соглашениям, расторжениям</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card mt-16">
+          <h3>Расшифровка формы 4-20 (К-2 → 1С)</h3>
+          <div class="grid-2">
+            <ul class="clean-list">
+              <li><b>«+»</b> — счет к оплате лишний или возврат не посажен.</li>
+              <li><b>«–»</b> — счет к оплате отсутствует / не проведен.</li>
+              <li><b>Графы 1–2</b> — наименования специфик.</li>
+              <li><b>Графа 3</b> — утвержденные средства на 1 год.</li>
+              <li><b>Графы 4–5</b> — план финансирования из учреждения.</li>
+            </ul>
+            <ul class="clean-list">
+              <li><b>Графа 6</b> — Заявка 409 (если свыше 500 МРП — сажается на заявку).</li>
+              <li><b>Графы 7–8</b> — Счет к оплате (если только в 7 — проверяй прошлый месяц 4-20; если только в 8 — текущий).</li>
+              <li><b>Графа 9</b> — неоплаченная сумма по заявке.</li>
+              <li><b>Графа 10</b> — невыплаченные обязательства.</li>
+              <li><b>Графы 11–12</b> — остаток неоплаченного плана.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <h3>Меморальные ордеры (МО)</h3>
+            <div class="memo-grid" id="memoGrid"></div>
+          </div>
+          <div class="card">
+            <h3>ДДС — Движение денежных средств</h3>
+            <div class="table-wrap">
+              <table class="data-table compact">
+                <thead>
+                  <tr><th>Статья ДДС</th><th>Комментарий</th><th>Счет / проводка</th></tr>
+                </thead>
+                <tbody id="ddsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Вкладка: Калькулятор ЗП -->
+      <section id="tab-calc" class="tab-panel">
+        <div class="panel-header">
+          <h1>Калькулятор ЗП и налогов (1С КБП)</h1>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="form-group">
+              <label>Оклад / начисленная ЗП (₸)</label>
+              <input type="number" id="calcSalary" value="250000" min="0" step="1000" />
+            </div>
+            <div class="form-group">
+              <label>Категория сотрудника</label>
+              <select id="calcCategory">
+                <option value="regular">Обычный сотрудник</option>
+                <option value="parent_inv">Родитель / опекун (Инв., вычет 882 МРП/год)</option>
+                <option value="inv12_s">Инвалид 1–2 гр. (срок, вычет 5000 МРП/год)</option>
+                <option value="inv3_s">Инвалид 3 гр. (срок, вычет 882 МРП/год)</option>
+                <option value="inv12_b">Инвалид 1–2 гр. (бессрочно)</option>
+                <option value="inv3_b">Инвалид 3 гр. (бессрочно)</option>
+                <option value="pension_age">Пенсионер по возрасту</option>
+                <option value="pension_serv">Пенсионер по выслуге лет</option>
+                <option value="student">Студент</option>
+                <option value="multi_mother">Многодетная мать с медалью</option>
+              </select>
+            </div>
+            <div class="checkbox-row">
+              <label><input type="checkbox" id="calcUnion" /> Профсоюз (1%)</label>
+              <label><input type="checkbox" id="calcAmanat" /> Аманат (10% от МРП = 432,5 ₸)</label>
+            </div>
+            <button class="btn btn-primary w-full mt-16" onclick="calculatePayroll()">Рассчитать</button>
+          </div>
+          <div class="card" id="calcOutput">
+            <h3>Результат расчета</h3>
+            <p class="muted">Нажми «Рассчитать», чтобы увидеть удержания, сумму на руки и налоги работодателя.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Вкладка: Тест на 30 вопросов -->
+      <section id="tab-quiz" class="tab-panel">
+        <div class="panel-header">
+          <h1>Итоговый тест для стажеров (30 вопросов)</h1>
+          <span class="chip">Проходной порог (оценка 4): 70%</span>
+        </div>
+
+        <div id="quizStartCard" class="card">
+          <h3>Перед началом теста</h3>
+          <p class="muted">Введи ФИО — результат, дата и процент прохождения автоматически сохранятся в базу Firebase Firestore (если указан твой конфиг).</p>
+          <div class="form-group mt-16" style="max-width:420px;">
+            <label>ФИО стажера</label>
+            <input type="text" id="studentFio" placeholder="Например: Сейтова Айым Бакытбеккызы" />
+          </div>
+          <button class="btn btn-primary" onclick="startQuiz()">Начать тест (30 вопросов)</button>
+        </div>
+
+        <div id="quizBody" class="hidden">
+          <div class="quiz-progress-bar">
+            <div id="quizProgressFill"></div>
+          </div>
+          <div class="quiz-meta">
+            <span id="quizCounter">Вопрос 1 из 30</span>
+            <span id="quizLiveScore">Верно: 0</span>
+          </div>
+          <div class="card quiz-card">
+            <div class="card-tag" id="quizCategory">Категория</div>
+            <h2 id="quizQuestion">Текст вопроса</h2>
+            <div id="quizOptions" class="quiz-options"></div>
+            <div id="quizFeedback" class="quiz-feedback hidden"></div>
+            <div class="quiz-actions">
+              <button class="btn btn-primary hidden" id="quizNextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quizResultCard" class="card hidden">
+          <h2 id="resultTitle">Тест завершен!</h2>
+          <p id="resultSubtitle" class="muted"></p>
+          <div class="result-stats">
+            <div class="stat-box"><div class="stat-val" id="resScore">0/30</div><div class="stat-lbl">Правильных</div></div>
+            <div class="stat-box"><div class="stat-val" id="resPercent">0%</div><div class="stat-lbl">Процент</div></div>
+            <div class="stat-box"><div class="stat-val" id="resGrade">—</div><div class="stat-lbl">Оценка</div></div>
+          </div>
+          <p id="firebaseSaveMsg" class="mt-16"></p>
+          <div class="mt-16">
+            <button class="btn btn-primary" onclick="startQuiz()">Пройти заново</button>
+          </div>
+        </div>
+
+        <!-- Последние результаты из Firebase -->
+        <div class="card mt-16">
+          <h3>Журнал последних прохождений (Firebase)</h3>
+          <div class="table-wrap">
+            <table class="data-table compact">
+              <thead>
+                <tr><th>ФИО</th><th>Результат</th><th>Процент</th><th>Оценка</th><th>Дата</th></tr>
+              </thead>
+              <tbody id="leaderboardBody">
+                <tr><td colspan="5" class="muted">Подключи Firebase в файле firebase-config.js, чтобы видеть историю прохождений.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Firebase SDK (модули) + логика приложения -->
+  <script type="module" src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
