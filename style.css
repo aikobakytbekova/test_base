@@ -210,13 +210,10 @@ body.light-theme .code-badge {
 
 .memo-item,
 .stat-box,
-.quiz-opt {
-  background: var(--surface-2);
-  color: var(--text);
-}
-
+.quiz-opt,
 .quiz-feedback {
   background: var(--surface-2);
+  color: var(--text);
 }
 
 .btn-theme {
@@ -231,23 +228,7 @@ body.light-theme .code-badge {
 .btn-theme:hover {
   border-color: var(--primary);
 }
-.doc-links a {
-  color: var(--text);
-  text-decoration: none;
-  border-bottom: 1px dashed rgba(148, 163, 184, 0.5);
-  transition: color 0.15s, border-color 0.15s;
-}
 
-.doc-links a:hover {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
-
-.doc-links a::after {
-  content: " ↗";
-  color: var(--muted);
-  font-size: 12px;
-}
 .doc-item {
   display: flex;
   flex-direction: column;
@@ -261,12 +242,16 @@ body.light-theme .code-badge {
 }
 
 .btn-xs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 4px 10px;
   font-size: 12px;
+  line-height: 1.3;
   cursor: pointer;
   text-decoration: none;
   transition: border-color 0.15s, color 0.15s;
@@ -275,4 +260,17 @@ body.light-theme .code-badge {
 .btn-xs:hover {
   border-color: var(--primary);
   color: var(--accent);
+}
+
+/* Обычные ссылки в списке документов (не кнопки .btn-xs) */
+.doc-links a:not(.btn-xs) {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.5);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.doc-links a:not(.btn-xs):hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
