@@ -418,3 +418,46 @@ applyTheme(localStorage.getItem("kbp_theme") || "dark");
 renderPostings();
 renderStaticData();
 calculatePayroll();
+const LEGAL_DOCS = [
+  {
+    title: "Приказ № 170",
+    desc: "Об утверждении Плана счетов бухгалтерского учета государственных учреждений.",
+    query: "Приказ № 170 Об утверждении Плана счетов бухгалтерского учета государственных учреждений"
+  },
+  {
+    title: "Приказ № 393",
+    desc: "Об утверждении Правил ведения бухгалтерского учета в государственных учреждениях.",
+    query: "Приказ № 393 Об утверждении Правил ведения бухгалтерского учета в государственных учреждениях"
+  },
+  {
+    title: "Приказ № 1193",
+    desc: "О системе оплаты труда гражданских служащих, работников организаций за счет госбюджета и казенных предприятий.",
+    query: "Постановление 1193 О системе оплаты труда гражданских служащих"
+  }
+];
+
+function copyDocQuery(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = "Скопировано ✓";
+    setTimeout(() => (btn.textContent = old), 1500);
+  });
+}
+
+function renderLegalDocs() {
+  const el = document.getElementById("legalDocsList");
+  if (!el) return;
+  el.innerHTML = LEGAL_DOCS.map(
+    (d) => `
+      <li class="doc-item">
+        <div><b>${d.title}</b> — ${d.desc}</div>
+        <div class="doc-actions">
+          <button type="button" class="btn-xs" onclick="copyDocQuery('${d.query}', this)">Скопировать запрос</button>
+          <a class="btn-xs" href="https://adilet.zan.kz/rus" target="_blank" rel="noopener noreferrer">Открыть Adilet ↗</a>
+        </div>
+      </li>`
+  ).join("");
+}
+
+// Вызов в самом низу app.js:
+renderLegalDocs();
