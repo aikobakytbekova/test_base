@@ -27,6 +27,8 @@
         <button class="nav-btn" data-tab="specifics">Специфики расходов</button>
         <button class="nav-btn" data-tab="guides">4-20, МО, ДДС и Приказы</button>
         <button class="nav-btn" data-tab="calc">Калькулятор ЗП</button>
+        <button type="button" class="nav-btn" data-tab="os-receipt">Поступление ОС</button>
+        <button type="button" class="nav-btn" data-tab="tmz-receipt">Поступление ТМЗ</button>
         <div class="nav-group" id="videoNavGroup">
           <button type="button" class="nav-btn nav-group-toggle" id="videoNavToggle" aria-expanded="false">
             <span>Видеоинструкция</span>
@@ -295,6 +297,69 @@
           <div class="card" id="calcOutput">
             <h3>Результат расчета</h3>
             <p class="muted">Нажми «Рассчитать», чтобы увидеть удержания, сумму на руки и налоги работодателя.</p>
+          </div>
+        </div>
+      </section>
+      <section class="tab-panel" id="tab-os-receipt">
+        <div class="panel-header">
+          <h1>Поступление ОС</h1>
+        </div>
+        <div class="receipt-layout">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-tag">1С КБП</div>
+              <h3>Порядок оформления и смежные операции</h3>
+              <ul class="clean-list mt-16" id="osStepsList"></ul>
+            </div>
+            <div class="card">
+              <div class="card-tag">Счета и специфики</div>
+              <h3>Типовые проводки по ОС и ДА</h3>
+              <div class="table-wrap mt-16">
+                <table class="data-table compact">
+                  <thead>
+                    <tr><th>Операция</th><th>Спец.</th><th>Дт</th><th>Кт</th></tr>
+                  </thead>
+                  <tbody id="osPostingsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-tag">Файлы для скачивания</div>
+            <h3>Инструкции по ОС и НМА (.docx)</h3>
+            <div class="doc-actions receipt-docs-list mt-16" id="osDocsDownloads"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-tmz-receipt">
+        <div class="panel-header">
+          <h1>Поступление ТМЗ</h1>
+        </div>
+        <div class="receipt-layout">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-tag">1С КБП</div>
+              <h3>Порядок оформления и смежные операции</h3>
+              <ul class="clean-list mt-16" id="tmzStepsList"></ul>
+            </div>
+            <div class="card">
+              <div class="card-tag">Счета и специфики</div>
+              <h3>Типовые проводки по ТМЗ</h3>
+              <div class="table-wrap mt-16">
+                <table class="data-table compact">
+                  <thead>
+                    <tr><th>Операция</th><th>Спец.</th><th>Дт</th><th>Кт</th></tr>
+                  </thead>
+                  <tbody id="tmzPostingsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-tag">Файлы для скачивания</div>
+            <h3>Инструкции по ТМЗ и складу (.docx)</h3>
+            <div class="doc-actions receipt-docs-list mt-16" id="tmzDocsDownloads"></div>
           </div>
         </div>
       </section>
