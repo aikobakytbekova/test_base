@@ -20,16 +20,28 @@
         </div>
       </div>
 
-      <nav class="nav">
+     <nav class="nav">
         <button class="nav-btn active" data-tab="overview">Главная / С чего начать</button>
         <button class="nav-btn" data-tab="postings">Проводки (ЗП, КСН, ОС, ТМЗ)</button>
         <button class="nav-btn" data-tab="taxes">Налоги и категории льгот</button>
         <button class="nav-btn" data-tab="specifics">Специфики расходов</button>
         <button class="nav-btn" data-tab="guides">4-20, МО, ДДС и Приказы</button>
         <button class="nav-btn" data-tab="calc">Калькулятор ЗП</button>
+        <div class="nav-group" id="videoNavGroup">
+          <button type="button" class="nav-btn nav-group-toggle" id="videoNavToggle" aria-expanded="false">
+            <span>Видеоинструкция</span>
+            <span class="nav-caret">▾</span>
+          </button>
+          <div class="nav-submenu" id="videoSubmenu">
+            <button type="button" class="nav-subbtn active" data-vcat="all">Все</button>
+            <button type="button" class="nav-subbtn" data-vcat="Возвраты">Возвраты</button>
+            <button type="button" class="nav-subbtn" data-vcat="Перечисления и ведомости">Перечисления и ведомости</button>
+            <button type="button" class="nav-subbtn" data-vcat="Кадры и ЗП">Кадры и ЗП</button>
+            <button type="button" class="nav-subbtn" data-vcat="Учет и инструкции">Учет и инструкции</button>
+          </div>
+        </div>
         <button class="nav-btn nav-btn-accent" data-tab="quiz">Тест на 30 вопросов</button>
       </nav>
-
       <div class="sidebar-footer">
         <div class="status-dot" id="fbStatusDot"></div>
         <span id="fbStatusText">Firebase: ожидание</span>
@@ -242,7 +254,12 @@
           </div>
         </div>
       </section>
-
+      <section id="tab-videos" class="tab-panel">
+        <div class="panel-header">
+          <h1 id="videoSectionTitle">Видеоинструкция — Все</h1>
+        </div>
+        <div class="grid-2" id="videosGrid"></div>
+      </section>
       <!-- Вкладка: Калькулятор ЗП -->
       <section id="tab-calc" class="tab-panel">
         <div class="panel-header">
