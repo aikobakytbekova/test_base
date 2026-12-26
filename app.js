@@ -398,6 +398,7 @@ async function nextQuestion() {
       : `Локальный режим (не сохранено в облако): ${res.reason}`;
   }
 }
+
 function applyTheme(theme) {
   const isLight = theme === "light";
   document.body.classList.toggle("light-theme", isLight);
@@ -414,10 +415,12 @@ function toggleTheme() {
 }
 
 applyTheme(localStorage.getItem("kbp_theme") || "dark");
+
 // Старт
 renderPostings();
 renderStaticData();
 calculatePayroll();
+
 const LEGAL_DOCS = [
   {
     title: "Приказ № 170",
@@ -481,3 +484,171 @@ function renderLegalDocs() {
 
 // Вызов в самом низу app.js:
 renderLegalDocs();
+
+const VIDEOS = [
+  // --- Возвраты ---
+  { cat: "Возвраты", title: "Возврат ВОСМС", desc: "Оформление возврата ВОСМС в 1С КБП.", src: "возврат ВОСМС.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ИПН", desc: "Оформление возврата ИПН.", src: "возврат ИПН.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ООСМС", desc: "Оформление возврата ООСМС.", src: "возврат ООСМС.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ОПВ", desc: "Оформление возврата ОПВ.", src: "возврат ОПВ.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат перечисления соц. отчисления", desc: "Возврат перечисленных социальных отчислений.", src: "возврат перечисление соц отчисление.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат по ЗП (КБП ИИ)", desc: "Возврат по заработной плате в КБП ИИ.", src: "возврат по зп Кбп ИИ.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат по прочим удержаниям", desc: "Возврат прочих удержаний из ЗП.", src: "Возврат по прочим удержаниям.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат СН", desc: "Оформление возврата социального налога.", src: "возврат СН.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат Эмиссия", desc: "Возврат по эмиссии.", src: "возврат Эмиссия.mp4", embedUrl: "" },
+
+  // --- Перечисления и ведомости ---
+  { cat: "Перечисления и ведомости", title: "Ведомость выплаты ЗП", desc: "Формирование ведомости на выплату ЗП.", src: "Ведомость выплаты ЗП.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Ведомость выплаты ОПВ", desc: "Формирование ведомости выплаты ОПВ.", src: "Ведомость выплаты ОПВ.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления ВОСМС", desc: "Перечисление ВОСМС.", src: "Перечисления ВОСМС.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления ИПН (КБП)", desc: "Перечисление ИПН в КБП.", src: "Перечисления ИПН КБП.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления ОПВР", desc: "Перечисление ОПВР.", src: "перечисления ОПВР.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления ОСМС", desc: "Перечисление ОСМС.", src: "Перечисления ОСМС.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления прочие платежи", desc: "Прочие перечисления.", src: "Перечисления прочие платежи.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления СО", desc: "Перечисление социальных отчислений.", src: "Перечисления СО.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления Эмиссия (КБП)", desc: "Перечисление эмиссии в КБП.", src: "Перечисления Эмиссия Кбп.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "СН перечисления", desc: "Перечисление социального налога.", src: "СН перечисления.mp4", embedUrl: "" },
+
+  // --- Кадры и ЗП ---
+  { cat: "Кадры и ЗП", title: "Прием на работу", desc: "Оформление приема сотрудника.", src: "Прием на работу.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Кадровое перемещение (КБП)", desc: "Перевод и изменение условий.", src: "Кадровое перемещение КБП.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Табель", desc: "Заполнение и проверка табеля.", src: "Табель.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Регистрация неявок сотрудников", desc: "Отражение неявок в учете.", src: "Регистрация неявок сотрудников.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Регистрация разовых начислений — Премия", desc: "Начисление премий и разовых выплат.", src: "Регистрация разовых начислений Премия.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Больничный лист", desc: "Начисление и проведение больничного листа.", src: "Больничный лист.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Отпуск", desc: "Оформление отпуска.", src: "Отпуск.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Отзыв из отпуска", desc: "Оформление отзыва из отпуска.", src: "Отзыв из отпуска.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Замещение", desc: "Временное замещение.", src: "Замещение.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Увольнения, компенсация отпуска при увольнении", desc: "Расчет при увольнении и компенсация отпуска.", src: "Увольнения, компенсация отпуска при увольнении.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Физ лицо", desc: "Карточка физического лица.", src: "Физ лицо.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Физ лицо2", desc: "Дополнительная инструкция по физлицу.", src: "Физ лицо2.mp4", embedUrl: "" },
+
+  // --- Учет и инструкции ---
+  { cat: "Учет и инструкции", title: "КБП План Загрузка", desc: "Загрузка плана финансирования в КБП.", src: "КБП План Загрузка.mp4", embedUrl: "" },
+  { cat: "Учет и инструкции", title: "Списание ГСМ", desc: "Списание топлива и ГСМ.", src: "Списание ГСМ.mp4", embedUrl: "" },
+  { cat: "Учет и инструкции", title: "Инструкция ГМС", desc: "Инструкция по ГМС.", src: "Инструкция ГМС.mp4", embedUrl: "" }
+];
+
+let activeVideoIndex = null;
+
+function renderVideos(filterCat = "all") {
+  const grid = document.getElementById("videosGrid");
+  if (!grid) return;
+
+  const items = filterCat === "all"
+    ? VIDEOS.map((v, idx) => ({ ...v, idx }))
+    : VIDEOS.map((v, idx) => ({ ...v, idx })).filter((v) => v.cat === filterCat);
+
+  const playerHtml = activeVideoIndex !== null && VIDEOS[activeVideoIndex]
+    ? (() => {
+        const v = VIDEOS[activeVideoIndex];
+        const mediaHtml = v.src
+          ? `<video src="${v.src}" controls autoplay preload="metadata" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;"></video>`
+          : v.embedUrl
+            ? `<iframe src="${v.embedUrl}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+            : `<div class="video-placeholder">Видео еще не добавлено.<br>Укажи <b>src</b> или <b>embedUrl</b> в <code>app.js</code>.</div>`;
+
+        return `
+          <div class="card video-player-box" style="grid-column: 1 / -1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <div>
+                <div class="card-tag">${v.cat}</div>
+                <h3 style="margin-top:4px;">${v.title}</h3>
+                <p class="muted">${v.desc}</p>
+              </div>
+              <button type="button" class="btn btn-secondary" id="closeVideoPlayerBtn">Закрыть плеер ✕</button>
+            </div>
+            <div class="video-frame-wrap mt-16">${mediaHtml}</div>
+          </div>`;
+      })()
+    : "";
+
+  const listHtml = items.map((v) => `
+    <div class="card video-card">
+      <div class="card-tag">${v.cat}</div>
+      <h3>${v.title}</h3>
+      <p class="muted">${v.desc}</p>
+      <div class="doc-actions mt-16">
+        <button type="button" class="btn btn-primary" data-watch-idx="${v.idx}">Смотреть видео ▶</button>
+      </div>
+    </div>
+  `).join("");
+
+  grid.innerHTML = playerHtml + listHtml;
+
+  document.getElementById("closeVideoPlayerBtn")?.addEventListener("click", () => {
+    activeVideoIndex = null;
+    renderVideos(filterCat);
+  });
+
+  grid.querySelectorAll("[data-watch-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeVideoIndex = Number(btn.dataset.watchIdx);
+      renderVideos(filterCat);
+      document.getElementById("tab-videos")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+}
+
+const videoNavGroup = document.getElementById("videoNavGroup");
+const videoNavToggle = document.getElementById("videoNavToggle");
+const videoSubBtns = document.querySelectorAll("#videoSubmenu .nav-subbtn");
+
+function openVideosTab(cat = "all") {
+  activeVideoIndex = null;
+
+  document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
+  document.getElementById("searchResults")?.classList.add("hidden");
+
+  document.getElementById("tab-videos")?.classList.add("active");
+  videoNavToggle?.classList.add("active");
+
+  videoSubBtns.forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.vcat === cat);
+  });
+
+  const titleEl = document.getElementById("videoSectionTitle");
+  if (titleEl) {
+    titleEl.textContent = cat === "all" ? "Видеоинструкция — Все" : `Видеоинструкция — ${cat}`;
+  }
+
+  renderVideos(cat);
+}
+
+if (videoNavToggle && videoNavGroup) {
+  videoNavToggle.addEventListener("click", () => {
+    const isOpen = videoNavGroup.classList.toggle("open");
+    videoNavToggle.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) {
+      const activeCat = document.querySelector("#videoSubmenu .nav-subbtn.active")?.dataset.vcat || "all";
+      openVideosTab(activeCat);
+    }
+  });
+}
+
+videoSubBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    videoNavGroup?.classList.add("open");
+    videoNavToggle?.setAttribute("aria-expanded", "true");
+    openVideosTab(btn.dataset.vcat);
+  });
+});
+
+// Подменяем switchTab безопасно (без рекурсии)
+const baseSwitchTab = switchTab;
+window.switchTab = function (tabId) {
+  if (tabId === "videos") {
+    videoNavGroup?.classList.add("open");
+    videoNavToggle?.setAttribute("aria-expanded", "true");
+    openVideosTab("all");
+    return;
+  }
+  activeVideoIndex = null;
+  videoNavGroup?.classList.remove("open");
+  videoNavToggle?.setAttribute("aria-expanded", "false");
+  baseSwitchTab(tabId);
+};
+switchTab = window.switchTab;
+
+renderVideos("all");
