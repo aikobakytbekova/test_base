@@ -231,3 +231,20 @@ body.light-theme .code-badge {
 .btn-theme:hover {
   border-color: var(--primary);
 }
+.doc-links a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.5);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.doc-links a:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.doc-links a::after {
+  content: " ↗";
+  color: var(--muted);
+  font-size: 12px;
+}
