@@ -440,11 +440,23 @@ const LEGAL_DOCS = [
 ];
 
 function copyDocQuery(text, btn) {
-  navigator.clipboard.writeText(text).then(() => {
+  const done = () => {
     const old = btn.textContent;
     btn.textContent = "Скопировано ✓";
     setTimeout(() => (btn.textContent = old), 1500);
-  });
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(() => {});
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } finally { ta.remove(); }
+  }
 }
 
 function renderLegalDocs() {
