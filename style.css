@@ -372,3 +372,31 @@ body.light-theme .code-badge {
     max-height: 260px;
   }
 }
+.receipt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 16px;
+  align-items: start;
+}
+
+.receipt-layout .grid-2 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.receipt-docs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (max-width: 1180px) {
+  .receipt-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .receipt-layout .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
