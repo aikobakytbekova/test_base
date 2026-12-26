@@ -450,16 +450,21 @@ function copyDocQuery(text, btn) {
 function renderLegalDocs() {
   const el = document.getElementById("legalDocsList");
   if (!el) return;
-  el.innerHTML = LEGAL_DOCS.map(
-    (d) => `
+  el.innerHTML = LEGAL_DOCS.map((d, i) => `
       <li class="doc-item">
         <div><b>${d.title}</b> — ${d.desc}</div>
         <div class="doc-actions">
-          <button type="button" class="btn-xs" onclick="copyDocQuery('${d.query}', this)">Скопировать запрос</button>
-          <a class="btn-xs" href="https://adilet.zan.kz/rus" target="_blank" rel="noopener noreferrer">Открыть Adilet ↗</a>
+          <a class="btn-xs" href="${d.url}" target="_blank" rel="noopener noreferrer">Открыть документ ↗</a>
+          <button type="button" class="btn-xs" data-doc-idx="${i}">Скопировать запрос</button>
         </div>
-      </li>`
-  ).join("");
+      </li>`).join("");
+
+  el.querySelectorAll("[data-doc-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const doc = LEGAL_DOCS[Number(btn.dataset.docIdx)];
+      if (doc) copyDocQuery(doc.query, btn);
+    });
+  });
 }
 
 // Вызов в самом низу app.js:
