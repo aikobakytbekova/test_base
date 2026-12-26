@@ -531,6 +531,20 @@ const VIDEOS = [
 
 let activeVideoIndex = null;
 
+function getYouTubeWatchUrl(embedUrl) {
+  if (!embedUrl) return "";
+  try {
+    const url = new URL(embedUrl);
+    if (url.hostname.includes("youtube.com") && url.pathname.startsWith("/embed/")) {
+      const id = url.pathname.replace("/embed/", "");
+      return `https://youtu.be/${id}`;
+    }
+    return embedUrl;
+  } catch {
+    return embedUrl;
+  }
+}
+
 function renderVideos(filterCat = "all") {
   const grid = document.getElementById("videosGrid");
   if (!grid) return;
@@ -542,10 +556,11 @@ function renderVideos(filterCat = "all") {
   const playerHtml = activeVideoIndex !== null && VIDEOS[activeVideoIndex]
     ? (() => {
         const v = VIDEOS[activeVideoIndex];
+        const watchUrl = getYouTubeWatchUrl(v.embedUrl);
         const mediaHtml = v.src
           ? `<video src="${v.src}" controls autoplay preload="metadata" playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;"></video>`
           : v.embedUrl
-            ? `<iframe src="${v.embedUrl}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+            ? `<iframe src="${v.embedUrl}" title="${v.title}" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
             : `<div class="video-placeholder">Видео еще не добавлено.<br>Укажи <b>src</b> или <b>embedUrl</b> в <code>app.js</code>.</div>`;
 
         return `
@@ -556,7 +571,10 @@ function renderVideos(filterCat = "all") {
                 <h3 style="margin-top:4px;">${v.title}</h3>
                 <p class="muted">${v.desc}</p>
               </div>
-              <button type="button" class="btn btn-secondary" id="closeVideoPlayerBtn">Закрыть плеер ✕</button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                ${watchUrl ? `<a class="btn btn-secondary" href="${watchUrl}" target="_blank" rel="noopener noreferrer">Открыть на YouTube ↗</a>` : ""}
+                <button type="button" class="btn btn-secondary" id="closeVideoPlayerBtn">Закрыть плеер ✕</button>
+              </div>
             </div>
             <div class="video-frame-wrap mt-16">${mediaHtml}</div>
           </div>`;
