@@ -248,3 +248,31 @@ body.light-theme .code-badge {
   color: var(--muted);
   font-size: 12px;
 }
+.doc-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doc-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-xs {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.btn-xs:hover {
+  border-color: var(--primary);
+  color: var(--accent);
+}
