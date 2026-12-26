@@ -304,6 +304,88 @@ function calculatePayroll() {
     </ul>`;
 }
 
+// --- Разделы: Поступление ОС и Поступление ТМЗ ---
+const OS_RECEIPT_DATA = {
+  steps: [
+    "<b>Поступление ОС и НМА:</b> Основные средства и нематериальные активы → Поступление от контрагента → Создать. Выбери операцию (Поступление от контрагента, Безвозмездное поступление, Поступление по результатам инвентаризации, Поступление объектов строительства, Ответственное хранение).",
+    "<b>Шапка документа:</b> заполни организацию, подразделение, контрагента, договор контрагента, источник финансирования, специфику и МОЛ.",
+    "<b>Карточка актива:</b> на вкладке «Основные средства» создай актив, заполни сведения для инвентарной карточки, ЕССО, адресную информацию и транспортные средства (при наличии), затем запиши и закрой.",
+    "<b>Подбор и параметры:</b> через «Подбор» перенеси актив двойным кликом, укажи вид ОС, первоначальную стоимость, МОЛ, галочку принятия к учёту, амортизацию, СПИ и коэффициент.",
+    "<b>Перемещение ОС:</b> Основные средства и нематериальные активы → Перемещение ОС → заполни шапку (подразделение/МОЛ сдатчика и получателя), подбором выбери актив, заполни вкладки «Инвентаризационная комиссия» и «Состав комиссии».",
+    "<b>Корректировка параметров учёта ОС:</b> Основные средства и нематериальные активы → Корректировка параметров учета ОС → заполни шапку, подбором выбери актив, измени нужное значение и заполни комиссии.",
+    "<b>Списание ОС:</b> Основные средства и нематериальные активы → Списание ОС → выбери вид операции (Списание, Списание недостачи, Безвозмездная передача, Перевод в ТМЗ и др.), укажи организацию, подразделение, МОЛ и ОС, затем проведи и закрой (амортизация рассчитывается автоматически)."
+  ],
+  postings: POSTINGS.filter((p) => p.cat === "ОС и ДА")
+};
+
+const TMZ_RECEIPT_DATA = {
+  steps: [
+    "<b>Поступление ТМЗ:</b> Склад → Поступление от контрагента → Создать. Выбери вид операции (Поступление от контрагента, Безвозмездное поступление, Поступление по результатам инвентаризации, Поступление объектов строительства, Ответственное хранение).",
+    "<b>Заполнение документа:</b> укажи дату поступления, источник финансирования, ФКР (бюджет), специфику материала, МОЛ, организацию, контрагента и номер договора, добавь материал на вкладке «ТМЗ» и нажми «Провести и закрыть».",
+    "<b>Перемещение ТМЗ:</b> Склад → Перемещение ТМЗ → Создать → выбери вид перемещения (Внутреннее перемещение или Перемещение ТМЗ на ответственном хранении), укажи организацию, подразделение, МОЛ отправителя/получателя и номенклатуру, проведи и закрой.",
+    "<b>Выбытие ТМЗ:</b> Склад → Выбытие ТМЗ → Создать → выбери тип документа (Списание или Безвозмездная передача), укажи организацию, подразделение, МОЛ и материал для списания, проведи и закрой.",
+    "<b>Сверка с контрагентом:</b> Банк и касса → Акт сверки взаиморасчетов — можно заполнить вручную или кнопкой «Заполнить» (по одному или всем договорам), указать представителей на вкладке «Дополнительно», сформировать печать; при «Сверка согласована» документ закрыт для редактирования."
+  ],
+  postings: POSTINGS.filter((p) => p.cat === "ТМЗ и поступления")
+};
+
+function renderReceiptSections() {
+  const osSteps = document.getElementById("osStepsList");
+  const osBody = document.getElementById("osPostingsBody");
+  if (osSteps) {
+    osSteps.innerHTML = OS_RECEIPT_DATA.steps.map((s) => `<li>${s}</li>`).join("");
+  }
+  if (osBody) {
+    osBody.innerHTML = OS_RECEIPT_DATA.postings.map(
+      (p) => `<tr><td><b>${p.name}</b></td><td>${p.spec}</td><td><span class="code-badge">${p.dt}</span></td><td><span class="code-badge">${p.kt}</span></td></tr>`
+    ).join("");
+  }
+
+  const tmzSteps = document.getElementById("tmzStepsList");
+  const tmzBody = document.getElementById("tmzPostingsBody");
+  if (tmzSteps) {
+    tmzSteps.innerHTML = TMZ_RECEIPT_DATA.steps.map((s) => `<li>${s}</li>`).join("");
+  }
+  if (tmzBody) {
+    tmzBody.innerHTML = TMZ_RECEIPT_DATA.postings.map(
+      (p) => `<tr><td><b>${p.name}</b></td><td>${p.spec}</td><td><span class="code-badge">${p.dt}</span></td><td><span class="code-badge">${p.kt}</span></td></tr>`
+    ).join("");
+  }
+}
+
+renderReceiptSections();
+const OS_DOWNLOAD_DOCS = [
+  { title: "Инструкция КБП ОС и НМА", file: "docsinstrukciya-kbp-os-nma.docx" },
+  { title: "Перемещение ОС", file: "docsperemeshchenie-os.docx" },
+  { title: "Корректировка параметров учета ОС", file: "docskorrektirovka-os.docx" },
+  { title: "Списание ОС", file: "docsspisanie-os.docx" }
+];
+
+const TMZ_DOWNLOAD_DOCS = [
+  { title: "Поступление ТМЗ (Склад)", file: "docsinstrukciya-sklad-postuplenie.docx" },
+  { title: "Перемещение ТМЗ", file: "docsperemeshchenie-tmz.docx" },
+  { title: "Выбытие ТМЗ", file: "docsvybytie-tmz.docx" },
+  { title: "Акт сверки взаиморасчетов", file: "docsakt-sverki.docx" }
+];
+
+function renderReceiptDownloads() {
+  const osWrap = document.getElementById("osDocsDownloads");
+  if (osWrap) {
+    osWrap.innerHTML = OS_DOWNLOAD_DOCS.map(
+      (d) => `<a class="btn-xs" href="${d.file}" download>⬇ ${d.title} (.docx)</a>`
+    ).join("");
+  }
+
+  const tmzWrap = document.getElementById("tmzDocsDownloads");
+  if (tmzWrap) {
+    tmzWrap.innerHTML = TMZ_DOWNLOAD_DOCS.map(
+      (d) => `<a class="btn-xs" href="${d.file}" download>⬇ ${d.title} (.docx)</a>`
+    ).join("");
+  }
+}
+
+renderReceiptDownloads();
+
 // --- Логика теста на 30 вопросов ---
 let quizIndex = 0;
 let quizScore = 0;
@@ -486,15 +568,15 @@ renderLegalDocs();
 
 const VIDEOS = [
   // --- Возвраты ---
-  { cat: "Возвраты", title: "Возврат ВОСМС", desc: "Оформление возврата ВОСМС в 1С КБП.", src: "возврат ВОСМС.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат ИПН", desc: "Оформление возврата ИПН.", src: "возврат ИПН.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат ООСМС", desc: "Оформление возврата ООСМС.", src: "возврат ООСМС.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат ОПВ", desc: "Оформление возврата ОПВ.", src: "возврат ОПВ.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат перечисления соц. отчисления", desc: "Возврат перечисленных социальных отчислений.", src: "возврат перечисление соц отчисление.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат по ЗП (КБП ИИ)", desc: "Возврат по заработной плате в КБП ИИ.", src: "возврат по зп Кбп ИИ.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат по прочим удержаниям", desc: "Возврат прочих удержаний из ЗП.", src: "Возврат по прочим удержаниям.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат СН", desc: "Оформление возврата социального налога.", src: "возврат СН.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат Эмиссия", desc: "Возврат по эмиссии.", src: "возврат Эмиссия.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ВОСМС", desc: "Оформление возврата ВОСМС в 1С КБП.", src: "videos/vozvrat-vosms.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ИПН", desc: "Оформление возврата ИПН.", src: "videos/vozvrat-ipn.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ООСМС", desc: "Оформление возврата ООСМС.", src: "videos/vozvrat-oosms.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ОПВ", desc: "Оформление возврата ОПВ.", src: "videos/vozvrat-opv.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат перечисления соц. отчисления", desc: "Возврат перечисленных социальных отчислений.", src: "videos/vozvrat-perechislenie-soc-otchisleniya.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат по ЗП (КБП ИИ)", desc: "Возврат по заработной плате в КБП ИИ.", src: "videos/vozvrat-po-zp-kbp-ii.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат по прочим удержаниям", desc: "Возврат прочих удержаний из ЗП.", src: "videos/vozvrat-po-prochim-uderzhaniyam.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат СН", desc: "Оформление возврата социального налога.", src: "videos/vozvrat-sn.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат Эмиссия", desc: "Возврат по эмиссии.", src: "videos/vozvrat-emissiya.mp4", embedUrl: "" },
 
   // --- Перечисления и ведомости ---
   { cat: "Перечисления и ведомости", title: "Ведомость выплаты ЗП", desc: "Формирование ведомости на выплату ЗП.", src: "videos/vedomost-vyplaty-zp.mp4", embedUrl: "" },
@@ -509,22 +591,22 @@ const VIDEOS = [
   { cat: "Перечисления и ведомости", title: "СН перечисления", desc: "Перечисление социального налога.", src: "", embedUrl: "https://www.youtube.com/embed/c3bNrfOf2m0?si=b9_R5US7WQJIVnh8" },
 
   // --- Кадры и ЗП ---
-  { cat: "Кадры и ЗП", title: "Прием на работу", desc: "Оформление приема сотрудника.", src: "Прием на работу.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Прием на работу", desc: "Оформление приема сотрудника.", src: "videos/priem-na-rabotu.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Кадровое перемещение (КБП)", desc: "Перевод и изменение условий.", src: "videos/kadrovoe-peremeshchenie-kbp.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Табель", desc: "Заполнение и проверка табеля.", src: "Табель.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Табель", desc: "Заполнение и проверка табеля.", src: "videos/tabel.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Регистрация неявок сотрудников", desc: "Отражение неявок в учете.", src: "", embedUrl: "https://www.youtube.com/embed/Upmq_AZPqvQ?si=5lvTB9q-Z00Uv4Yx" },
   { cat: "Кадры и ЗП", title: "Регистрация разовых начислений — Премия", desc: "Начисление премий и разовых выплат.", src: "", embedUrl: "https://www.youtube.com/embed/PdePtLwAito?si=taEtWCOlcK1YnXc8" },
-  { cat: "Кадры и ЗП", title: "Больничный лист", desc: "Начисление и проведение больничного листа.", src: "Больничный лист.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Больничный лист", desc: "Начисление и проведение больничного листа.", src: "videos/bolnichnyy-list.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Отпуск", desc: "Оформление отпуска.", src: "", embedUrl: "https://www.youtube.com/embed/QN7cNOomaMw?si=PzUPC9zNXRSyagIN" },
   { cat: "Кадры и ЗП", title: "Отзыв из отпуска", desc: "Оформление отзыва из отпуска.", src: "", embedUrl: "https://www.youtube.com/embed/aw7rtxsBHek?si=BeQ1_edI8wksV4yl" },
   { cat: "Кадры и ЗП", title: "Замещение", desc: "Временное замещение.", src: "videos/zameshchenie.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Увольнения, компенсация отпуска при увольнении", desc: "Расчет при увольнении и компенсация отпуска.", src: "Увольнения,компенсация отпуска при увольнении.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Физ лицо", desc: "Карточка физического лица.", src: "Физ лицо.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Увольнения, компенсация отпуска при увольнении", desc: "Расчет при увольнении и компенсация отпуска.", src: "videos/uvolneniya-kompensaciya-otpuska.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Физ лицо", desc: "Карточка физического лица.", src: "videos/fiz-lico.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Физ лицо2", desc: "Дополнительная инструкция по физлицу.", src: "videos/fiz-lico2.mp4", embedUrl: "" },
 
   // --- Учет и инструкции ---
-  { cat: "Учет и инструкции", title: "КБП План Загрузка", desc: "Загрузка плана финансирования в КБП.", src: "КБП План Загрузка.mp4", embedUrl: "" },
-  { cat: "Учет и инструкции", title: "Списание ГСМ", desc: "Списание топлива и ГСМ.", src: "Списание ГСМ.mp4", embedUrl: "" },
+  { cat: "Учет и инструкции", title: "КБП План Загрузка", desc: "Загрузка плана финансирования в КБП.", src: "videos/kbp-plan-zagruzka.mp4", embedUrl: "" },
+  { cat: "Учет и инструкции", title: "Списание ГСМ", desc: "Списание топлива и ГСМ.", src: "videos/spisanie-gsm.mp4", embedUrl: "" },
   { cat: "Учет и инструкции", title: "Инструкция ГМС", desc: "Инструкция по ГМС.", src: "videos/instrukciya-gms.mp4", embedUrl: "" }
 ];
 
