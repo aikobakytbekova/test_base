@@ -274,3 +274,63 @@ body.light-theme .code-badge {
   color: var(--accent);
   border-bottom-color: var(--accent);
 }
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.nav-caret {
+  font-size: 12px;
+  transition: transform 0.2s ease;
+}
+
+.nav-group.open .nav-caret {
+  transform: rotate(180deg);
+}
+
+.nav-submenu {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 12px;
+  margin: 2px 0 6px;
+}
+
+.nav-group.open .nav-submenu {
+  display: flex;
+}
+
+.nav-group .nav-submenu button,
+.nav-subbtn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  border-left: 2px solid var(--border);
+  border-radius: 0 8px 8px 0;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.nav-group .nav-submenu button:hover,
+.nav-group .nav-submenu button.active,
+.nav-subbtn:hover,
+.nav-subbtn.active {
+  color: var(--text);
+  border-left-color: var(--primary);
+  background: var(--surface-2);
+}
