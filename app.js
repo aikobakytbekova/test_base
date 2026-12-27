@@ -695,7 +695,6 @@ function renderReceiptSections() {
 }
 
 renderReceiptSections();
-
 const OS_DOWNLOAD_DOCS = [
   { title: "Инструкция КБП ОС и НМА", file: "docsinstrukciya-kbp-os-nma.docx" },
   { title: "Перемещение ОС", file: "docsperemeshchenie-os.docx" },
@@ -727,6 +726,7 @@ function renderReceiptDownloads() {
 }
 
 renderReceiptDownloads();
+
 
 function applyTheme(theme) {
   const isLight = theme === "light";
