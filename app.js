@@ -600,7 +600,7 @@ const VIDEOS = [
   { cat: "Кадры и ЗП", title: "Отпуск", desc: "Оформление отпуска.", src: "", embedUrl: "https://www.youtube.com/embed/QN7cNOomaMw?si=PzUPC9zNXRSyagIN" },
   { cat: "Кадры и ЗП", title: "Отзыв из отпуска", desc: "Оформление отзыва из отпуска.", src: "", embedUrl: "https://www.youtube.com/embed/aw7rtxsBHek?si=BeQ1_edI8wksV4yl" },
   { cat: "Кадры и ЗП", title: "Замещение", desc: "Временное замещение.", src: "", embedUrl: "https://www.youtube.com/embed/ioi_b9iVIXU?si=uRaAE5ADM1LVI5c-" },
-  { cat: "Кадры и ЗП", title: "Увольнения, компенсация отпуска при увольнении", desc: "Расчет при увольнении и компенсация отпуска.", src: "Увольнения,компенсация отпуска при увольнении.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Увольнения, компенсация отпуска при увольнении", desc: "Расчет при увольнении и компенсация отпуска.", src: "Увольнения, компенсация отпуска при увольнении.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Физ лицо", desc: "Карточка физического лица.", src: "Физ лицо.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Физ лицо2", desc: "Дополнительная инструкция по физлицу.", src: "Физ лицо2.mp4", embedUrl: "" },
 
