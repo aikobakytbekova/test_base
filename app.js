@@ -568,15 +568,15 @@ renderLegalDocs();
 
 const VIDEOS = [
   // --- Возвраты ---
-  { cat: "Возвраты", title: "Возврат ВОСМС", desc: "Оформление возврата ВОСМС в 1С КБП.", src: "videos/vozvrat-vosms.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат ИПН", desc: "Оформление возврата ИПН.", src: "videos/vozvrat-ipn.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат ООСМС", desc: "Оформление возврата ООСМС.", src: "videos/vozvrat-oosms.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат ОПВ", desc: "Оформление возврата ОПВ.", src: "videos/vozvrat-opv.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат перечисления соц. отчисления", desc: "Возврат перечисленных социальных отчислений.", src: "videos/vozvrat-perechislenie-soc-otchisleniya.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат по ЗП (КБП ИИ)", desc: "Возврат по заработной плате в КБП ИИ.", src: "videos/vozvrat-po-zp-kbp-ii.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат по прочим удержаниям", desc: "Возврат прочих удержаний из ЗП.", src: "videos/vozvrat-po-prochim-uderzhaniyam.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат СН", desc: "Оформление возврата социального налога.", src: "videos/vozvrat-sn.mp4", embedUrl: "" },
-  { cat: "Возвраты", title: "Возврат Эмиссия", desc: "Возврат по эмиссии.", src: "videos/vozvrat-emissiya.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ВОСМС", desc: "Оформление возврата ВОСМС в 1С КБП.", src: "возврат ВОСМС.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ИПН", desc: "Оформление возврата ИПН.", src: "возврат ИПН.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ООСМС", desc: "Оформление возврата ООСМС.", src: "возврат ООСМС.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат ОПВ", desc: "Оформление возврата ОПВ.", src: "возврат ОПВ.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат перечисления соц. отчисления", desc: "Возврат перечисленных социальных отчислений.", src: "возврат перечисление соц отчисление.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат по ЗП (КБП ИИ)", desc: "Возврат по заработной плате в КБП ИИ.", src: "возврат по зп Кбп ИИ.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат по прочим удержаниям", desc: "Возврат прочих удержаний из ЗП.", src: "Возврат по прочим удержаниям.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат СН", desc: "Оформление возврата социального налога.", src: "возврат СН.mp4", embedUrl: "" },
+  { cat: "Возвраты", title: "Возврат Эмиссия", desc: "Возврат по эмиссии.", src: "возврат Эмиссия.mp4", embedUrl: "" },
 
   // --- Перечисления и ведомости ---
   { cat: "Перечисления и ведомости", title: "Ведомость выплаты ЗП", desc: "Формирование ведомости на выплату ЗП.", src: "videos/vedomost-vyplaty-zp.mp4", embedUrl: "" },
@@ -591,22 +591,22 @@ const VIDEOS = [
   { cat: "Перечисления и ведомости", title: "СН перечисления", desc: "Перечисление социального налога.", src: "", embedUrl: "https://www.youtube.com/embed/c3bNrfOf2m0?si=b9_R5US7WQJIVnh8" },
 
   // --- Кадры и ЗП ---
-  { cat: "Кадры и ЗП", title: "Прием на работу", desc: "Оформление приема сотрудника.", src: "videos/priem-na-rabotu.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Кадровое перемещение (КБП)", desc: "Перевод и изменение условий.", src: "videos/kadrovoe-peremeshchenie-kbp.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Прием на работу", desc: "Оформление приема сотрудника.", src: "Прием на работу.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Кадровое перемещение (КБП)", desc: "Перевод и изменение условий.", src: "Табель.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Табель", desc: "Заполнение и проверка табеля.", src: "videos/tabel.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Регистрация неявок сотрудников", desc: "Отражение неявок в учете.", src: "", embedUrl: "https://www.youtube.com/embed/Upmq_AZPqvQ?si=5lvTB9q-Z00Uv4Yx" },
   { cat: "Кадры и ЗП", title: "Регистрация разовых начислений — Премия", desc: "Начисление премий и разовых выплат.", src: "", embedUrl: "https://www.youtube.com/embed/PdePtLwAito?si=taEtWCOlcK1YnXc8" },
-  { cat: "Кадры и ЗП", title: "Больничный лист", desc: "Начисление и проведение больничного листа.", src: "videos/bolnichnyy-list.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Больничный лист", desc: "Начисление и проведение больничного листа.", src: "Больничный лист.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Отпуск", desc: "Оформление отпуска.", src: "", embedUrl: "https://www.youtube.com/embed/QN7cNOomaMw?si=PzUPC9zNXRSyagIN" },
   { cat: "Кадры и ЗП", title: "Отзыв из отпуска", desc: "Оформление отзыва из отпуска.", src: "", embedUrl: "https://www.youtube.com/embed/aw7rtxsBHek?si=BeQ1_edI8wksV4yl" },
   { cat: "Кадры и ЗП", title: "Замещение", desc: "Временное замещение.", src: "videos/zameshchenie.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Увольнения, компенсация отпуска при увольнении", desc: "Расчет при увольнении и компенсация отпуска.", src: "videos/uvolneniya-kompensaciya-otpuska.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Физ лицо", desc: "Карточка физического лица.", src: "videos/fiz-lico.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Увольнения, компенсация отпуска при увольнении", desc: "Расчет при увольнении и компенсация отпуска.", src: "Увольнения,компенсация отпуска при увольнении.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Физ лицо", desc: "Карточка физического лица.", src: "физ лицо.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Физ лицо2", desc: "Дополнительная инструкция по физлицу.", src: "videos/fiz-lico2.mp4", embedUrl: "" },
 
   // --- Учет и инструкции ---
-  { cat: "Учет и инструкции", title: "КБП План Загрузка", desc: "Загрузка плана финансирования в КБП.", src: "videos/kbp-plan-zagruzka.mp4", embedUrl: "" },
-  { cat: "Учет и инструкции", title: "Списание ГСМ", desc: "Списание топлива и ГСМ.", src: "videos/spisanie-gsm.mp4", embedUrl: "" },
+  { cat: "Учет и инструкции", title: "КБП План Загрузка", desc: "Загрузка плана финансирования в КБП.", src: "КБП План Загрузка.mp4", embedUrl: "" },
+  { cat: "Учет и инструкции", title: "Списание ГСМ", desc: "Списание топлива и ГСМ.", src: "Списание ГСМ.mp4", embedUrl: "" },
   { cat: "Учет и инструкции", title: "Инструкция ГМС", desc: "Инструкция по ГМС.", src: "videos/instrukciya-gms.mp4", embedUrl: "" }
 ];
 
