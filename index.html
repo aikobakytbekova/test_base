@@ -42,7 +42,7 @@
             <button type="button" class="nav-subbtn" data-vcat="Учет и инструкции">Учет и инструкции</button>
           </div>
         </div>
-        <button class="nav-btn nav-btn-accent" data-tab="quiz">Тест на 30 вопросов</button>
+        <button class="nav-btn nav-btn-accent" data-tab="quiz">Тесты по уровням (3×30)</button>
       </nav>
       <div class="sidebar-footer">
         <div class="status-dot" id="fbStatusDot"></div>
@@ -365,20 +365,32 @@
       </section>
 
       <!-- Вкладка: Тест на 30 вопросов -->
-      <section id="tab-quiz" class="tab-panel">
+     <section id="tab-quiz" class="tab-panel">
         <div class="panel-header">
-          <h1>Итоговый тест для стажеров (30 вопросов)</h1>
-          <span class="chip">Проходной порог (оценка 4): 70%</span>
+          <h1>Аттестация стажеров (3 уровня × 30 вопросов)</h1>
+          <span class="chip">Условие перехода: строго 30/30</span>
         </div>
 
         <div id="quizStartCard" class="card">
-          <h3>Перед началом теста</h3>
-          <p class="muted">Введи ФИО — результат, дата и процент прохождения автоматически сохранятся в базу Firebase.</p>
+          <h3>Выбор уровня и старт</h3>
+          <p class="muted">
+            Введи ФИО. Чтобы открыть <b>Уровень 2 (Средний)</b>, нужно сдать <b>Уровень 1 (Лёгкий)</b> на <b>30/30</b>.
+            <b>Уровень 3 (Сложный)</b> откроется после <b>30/30</b> на втором уровне.
+          </p>
+
           <div class="form-group mt-16" style="max-width:420px;">
             <label>ФИО стажера</label>
-            <input type="text" id="studentFio" placeholder="Например: Сейтова Айым Бакытбеккызы" />
+            <input type="text" id="studentFio" placeholder="Например: Сейтова Айым Бакытбеккызы" oninput="renderLevelCards()" />
           </div>
-          <button class="btn btn-primary" onclick="startQuiz()">Начать тест (30 вопросов)</button>
+
+          <div class="grid-3 mt-16" id="quizLevelsGrid"></div>
+
+          <div class="mt-16" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <button type="button" class="btn btn-primary" id="startSelectedLevelBtn" onclick="startQuiz()">
+              Начать выбранный уровень
+            </button>
+            <span class="muted" id="selectedLevelHint">Выбран: Уровень 1 — Лёгкий</span>
+          </div>
         </div>
 
         <div id="quizBody" class="hidden">
@@ -386,6 +398,7 @@
             <div id="quizProgressFill"></div>
           </div>
           <div class="quiz-meta">
+            <span id="quizLevelBadge">Уровень 1 · Лёгкий</span>
             <span id="quizCounter">Вопрос 1 из 30</span>
             <span id="quizLiveScore">Верно: 0</span>
           </div>
@@ -395,22 +408,26 @@
             <div id="quizOptions" class="quiz-options"></div>
             <div id="quizFeedback" class="quiz-feedback hidden"></div>
             <div class="quiz-actions">
-              <button class="btn btn-primary hidden" id="quizNextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+              <button type="button" class="btn btn-secondary" onclick="exitQuizToLevels()">← К уровням</button>
+              <button type="button" class="btn btn-primary hidden" id="quizNextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
             </div>
           </div>
         </div>
 
         <div id="quizResultCard" class="card hidden">
-          <h2 id="resultTitle">Тест завершен!</h2>
+          <h2 id="resultTitle">Уровень завершен!</h2>
           <p id="resultSubtitle" class="muted"></p>
           <div class="result-stats">
             <div class="stat-box"><div class="stat-val" id="resScore">0/30</div><div class="stat-lbl">Правильных</div></div>
             <div class="stat-box"><div class="stat-val" id="resPercent">0%</div><div class="stat-lbl">Процент</div></div>
-            <div class="stat-box"><div class="stat-val" id="resGrade">—</div><div class="stat-lbl">Оценка</div></div>
+            <div class="stat-box"><div class="stat-val" id="resGrade">—</div><div class="stat-lbl">Статус</div></div>
           </div>
-          <p id="firebaseSaveMsg" class="mt-16"></p>
-          <div class="mt-16">
-            <button class="btn btn-primary" onclick="startQuiz()">Пройти заново</button>
+          <p id="unlockStatusMsg" class="mt-16"></p>
+          <p id="firebaseSaveMsg" class="mt-8 muted"></p>
+          <div class="mt-16" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary hidden" id="nextLevelBtn" onclick="goToNextLevel()">Перейти на следующий уровень →</button>
+            <button type="button" class="btn btn-secondary" onclick="retryCurrentLevel()">Пройти уровень заново</button>
+            <button type="button" class="btn btn-secondary" onclick="exitQuizToLevels()">К выбору уровней</button>
           </div>
         </div>
 
@@ -420,7 +437,7 @@
           <div class="table-wrap">
             <table class="data-table compact">
               <thead>
-                <tr><th>ФИО</th><th>Результат</th><th>Процент</th><th>Оценка</th><th>Дата</th></tr>
+                <tr><th>ФИО</th><th>Уровень</th><th>Результат</th><th>Процент</th><th>Дата</th></tr>
               </thead>
               <tbody id="leaderboardBody">
                 <tr><td colspan="5" class="muted">Подключи Firebase в файле firebase-config.js, чтобы видеть историю прохождений.</td></tr>
