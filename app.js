@@ -592,8 +592,8 @@ const VIDEOS = [
 
   // --- Кадры и ЗП ---
   { cat: "Кадры и ЗП", title: "Прием на работу", desc: "Оформление приема сотрудника.", src: "Прием на работу.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Кадровое перемещение (КБП)", desc: "Перевод и изменение условий.", src: "Табель.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Табель", desc: "Заполнение и проверка табеля.", src: "videos/tabel.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Кадровое перемещение (КБП)", desc: "Перевод и изменение условий.", src: ".mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Табель", desc: "Заполнение и проверка табеля.", src: "Табель.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Регистрация неявок сотрудников", desc: "Отражение неявок в учете.", src: "", embedUrl: "https://www.youtube.com/embed/Upmq_AZPqvQ?si=5lvTB9q-Z00Uv4Yx" },
   { cat: "Кадры и ЗП", title: "Регистрация разовых начислений — Премия", desc: "Начисление премий и разовых выплат.", src: "", embedUrl: "https://www.youtube.com/embed/PdePtLwAito?si=taEtWCOlcK1YnXc8" },
   { cat: "Кадры и ЗП", title: "Больничный лист", desc: "Начисление и проведение больничного листа.", src: "Больничный лист.mp4", embedUrl: "" },
