@@ -579,11 +579,11 @@ const VIDEOS = [
   { cat: "Возвраты", title: "Возврат Эмиссия", desc: "Возврат по эмиссии.", src: "возврат Эмиссия.mp4", embedUrl: "" },
 
   // --- Перечисления и ведомости ---
-  { cat: "Перечисления и ведомости", title: "Ведомость выплаты ЗП", desc: "Формирование ведомости на выплату ЗП.", src: "videos/vedomost-vyplaty-zp.mp4", embedUrl: "" },
-  { cat: "Перечисления и ведомости", title: "Ведомость выплаты ОПВ", desc: "Формирование ведомости выплаты ОПВ.", src: "videos/vedomost-vyplaty-opv.mp4", embedUrl: "" },
-  { cat: "Перечисления и ведомости", title: "Перечисления ВОСМС", desc: "Перечисление ВОСМС.", src: "videos/perechisleniya-vosms.mp4", embedUrl: "" },
-  { cat: "Перечисления и ведомости", title: "Перечисления ИПН (КБП)", desc: "Перечисление ИПН в КБП.", src: "videos/perechisleniya-ipn-kbp.mp4", embedUrl: "" },
-  { cat: "Перечисления и ведомости", title: "Перечисления ОПВР", desc: "Перечисление ОПВР.", src: "videos/perechisleniya-opvr.mp4", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Ведомость выплаты ЗП", desc: "Формирование ведомости на выплату ЗП.", src: "", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Ведомость выплаты ОПВ", desc: "Формирование ведомости выплаты ОПВ.", src: "", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления ВОСМС", desc: "Перечисление ВОСМС.", src: "", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления ИПН (КБП)", desc: "Перечисление ИПН в КБП.", src: "", embedUrl: "" },
+  { cat: "Перечисления и ведомости", title: "Перечисления ОПВР", desc: "Перечисление ОПВР.", src: "", embedUrl: "" },
   { cat: "Перечисления и ведомости", title: "Перечисления ОСМС", desc: "Перечисление ОСМС.", src: "", embedUrl: "https://www.youtube.com/embed/vvFVWEhULNE?si=2AyIcOXGMR_IhMWp" },
   { cat: "Перечисления и ведомости", title: "Перечисления прочие платежи", desc: "Прочие перечисления.", src: "", embedUrl: "https://www.youtube.com/embed/Bq9RpFQeWn4?si=R5iDeZdBBpNDRuEf" },
   { cat: "Перечисления и ведомости", title: "Перечисления СО", desc: "Перечисление социальных отчислений.", src: "", embedUrl: "https://www.youtube.com/embed/RGBS_SeS-50?si=_9qypJXGdRXe3MVq" },
@@ -599,15 +599,15 @@ const VIDEOS = [
   { cat: "Кадры и ЗП", title: "Больничный лист", desc: "Начисление и проведение больничного листа.", src: "Больничный лист.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Отпуск", desc: "Оформление отпуска.", src: "", embedUrl: "https://www.youtube.com/embed/QN7cNOomaMw?si=PzUPC9zNXRSyagIN" },
   { cat: "Кадры и ЗП", title: "Отзыв из отпуска", desc: "Оформление отзыва из отпуска.", src: "", embedUrl: "https://www.youtube.com/embed/aw7rtxsBHek?si=BeQ1_edI8wksV4yl" },
-  { cat: "Кадры и ЗП", title: "Замещение", desc: "Временное замещение.", src: "videos/zameshchenie.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Замещение", desc: "Временное замещение.", src: "", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Увольнения, компенсация отпуска при увольнении", desc: "Расчет при увольнении и компенсация отпуска.", src: "Увольнения,компенсация отпуска при увольнении.mp4", embedUrl: "" },
   { cat: "Кадры и ЗП", title: "Физ лицо", desc: "Карточка физического лица.", src: "Физ лицо.mp4", embedUrl: "" },
-  { cat: "Кадры и ЗП", title: "Физ лицо2", desc: "Дополнительная инструкция по физлицу.", src: "videos/fiz-lico2.mp4", embedUrl: "" },
+  { cat: "Кадры и ЗП", title: "Физ лицо2", desc: "Дополнительная инструкция по физлицу.", src: "", embedUrl: "" },
 
   // --- Учет и инструкции ---
   { cat: "Учет и инструкции", title: "КБП План Загрузка", desc: "Загрузка плана финансирования в КБП.", src: "КБП План Загрузка.mp4", embedUrl: "" },
   { cat: "Учет и инструкции", title: "Списание ГСМ", desc: "Списание топлива и ГСМ.", src: "Списание ГСМ.mp4", embedUrl: "" },
-  { cat: "Учет и инструкции", title: "Инструкция ГМС", desc: "Инструкция по ГМС.", src: "videos/instrukciya-gms.mp4", embedUrl: "" }
+  { cat: "Учет и инструкции", title: "Инструкция ГМС", desc: "Инструкция по ГМС.", src: "", embedUrl: "" }
 ];
 
 let activeVideoIndex = null;
