@@ -142,8 +142,7 @@ const DDS_ROWS = [
   ["Субсидии (311)", "Поступление", "6040–1094"]
 ];
 
-// 4. Тест на 30 вопросов
-// --- 3 уровня по 30 вопросов (каскадный доступ: строго 30/30) ---
+// 4. 3 уровня по 30 вопросов (каскадный доступ: строго 30/30)
 const QUIZ_LEVELS = {
   1: {
     id: 1,
@@ -495,8 +494,6 @@ async function nextQuestion() {
   }
 }
 
-renderLevelCards();
-
 // --- Навигация ---
 function switchTab(tabId) {
   document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
@@ -675,18 +672,19 @@ function renderReceiptSections() {
 }
 
 renderReceiptSections();
+
 const OS_DOWNLOAD_DOCS = [
-  { title: "Инструкция КБП ОС и НМА", file: "docsinstrukciya-kbp-os-nma.docx" },
-  { title: "Перемещение ОС", file: "docsperemeshchenie-os.docx" },
-  { title: "Корректировка параметров учета ОС", file: "docskorrektirovka-os.docx" },
-  { title: "Списание ОС", file: "docsspisanie-os.docx" }
+  { title: "Инструкция КБП ОС и НМА", file: "docs/instrukciya-kbp-os-nma.docx" },
+  { title: "Перемещение ОС", file: "docs/peremeshchenie-os.docx" },
+  { title: "Корректировка параметров учета ОС", file: "docs/korrektirovka-os.docx" },
+  { title: "Списание ОС", file: "docs/spisanie-os.docx" }
 ];
 
 const TMZ_DOWNLOAD_DOCS = [
-  { title: "Поступление ТМЗ (Склад)", file: "docsinstrukciya-sklad-postuplenie.docx" },
-  { title: "Перемещение ТМЗ", file: "docsperemeshchenie-tmz.docx" },
-  { title: "Выбытие ТМЗ", file: "docsvybytie-tmz.docx" },
-  { title: "Акт сверки взаиморасчетов", file: "docsakt-sverki.docx" }
+  { title: "Поступление ТМЗ (Склад)", file: "docs/instrukciya-sklad-postuplenie.docx" },
+  { title: "Перемещение ТМЗ", file: "docs/peremeshchenie-tmz.docx" },
+  { title: "Выбытие ТМЗ", file: "docs/vybytie-tmz.docx" },
+  { title: "Акт сверки взаиморасчетов", file: "docs/akt-sverki.docx" }
 ];
 
 function renderReceiptDownloads() {
@@ -706,101 +704,6 @@ function renderReceiptDownloads() {
 }
 
 renderReceiptDownloads();
-
-// --- Логика теста на 30 вопросов ---
-let quizIndex = 0;
-let quizScore = 0;
-let currentFio = "";
-
-function startQuiz() {
-  const inputFio = document.getElementById("studentFio").value.trim();
-  if (!inputFio) {
-    alert("Пожалуйста, введи ФИО перед началом теста!");
-    return;
-  }
-  currentFio = inputFio;
-  quizIndex = 0;
-  quizScore = 0;
-  document.getElementById("quizStartCard").classList.add("hidden");
-  document.getElementById("quizResultCard").classList.add("hidden");
-  document.getElementById("quizBody").classList.remove("hidden");
-  renderQuestion();
-}
-
-function renderQuestion() {
-  const q = QUIZ_QUESTIONS[quizIndex];
-  document.getElementById("quizCounter").textContent = `Вопрос ${quizIndex + 1} из ${QUIZ_QUESTIONS.length}`;
-  document.getElementById("quizLiveScore").textContent = `Верно: ${quizScore}`;
-  document.getElementById("quizProgressFill").style.width = `${(quizIndex / QUIZ_QUESTIONS.length) * 100}%`;
-  document.getElementById("quizCategory").textContent = q.cat;
-  document.getElementById("quizQuestion").textContent = q.q;
-  document.getElementById("quizFeedback").classList.add("hidden");
-  document.getElementById("quizNextBtn").classList.add("hidden");
-
-  const optsDiv = document.getElementById("quizOptions");
-  optsDiv.innerHTML = q.opts.map(
-    (opt, idx) => `<button class="quiz-opt" onclick="selectAnswer(${idx})">${opt}</button>`
-  ).join("");
-}
-
-function selectAnswer(idx) {
-  const q = QUIZ_QUESTIONS[quizIndex];
-  const buttons = document.querySelectorAll(".quiz-opt");
-  buttons.forEach((b) => (b.disabled = true));
-
-  const fb = document.getElementById("quizFeedback");
-  if (idx === q.a) {
-    quizScore++;
-    buttons[idx].classList.add("correct");
-    fb.textContent = "Верно! Отличная работа.";
-  } else {
-    buttons[idx].classList.add("wrong");
-    buttons[q.a].classList.add("correct");
-    fb.textContent = `Неверно. Правильный ответ: ${q.opts[q.a]}`;
-  }
-  fb.classList.remove("hidden");
-  document.getElementById("quizLiveScore").textContent = `Верно: ${quizScore}`;
-  document.getElementById("quizNextBtn").classList.remove("hidden");
-  document.getElementById("quizNextBtn").textContent =
-    quizIndex === QUIZ_QUESTIONS.length - 1 ? "Завершить тест" : "Следующий вопрос →";
-}
-
-async function nextQuestion() {
-  if (quizIndex < QUIZ_QUESTIONS.length - 1) {
-    quizIndex++;
-    renderQuestion();
-    return;
-  }
-  // Финиш
-  document.getElementById("quizBody").classList.add("hidden");
-  document.getElementById("quizResultCard").classList.remove("hidden");
-
-  const total = QUIZ_QUESTIONS.length;
-  const percent = Math.round((quizScore / total) * 100);
-  const grade = percent >= 90 ? "5" : percent >= 70 ? "4" : percent >= 50 ? "3" : "2";
-
-  document.getElementById("resultSubtitle").textContent = `Стажер: ${currentFio}`;
-  document.getElementById("resScore").textContent = `${quizScore}/${total}`;
-  document.getElementById("resPercent").textContent = `${percent}%`;
-  document.getElementById("resGrade").textContent = grade;
-
-  const saveMsg = document.getElementById("firebaseSaveMsg");
-  saveMsg.textContent = "Сохранение в Firebase...";
-
-  if (window.saveQuizResultToFirebase) {
-    const res = await window.saveQuizResultToFirebase({
-      fio: currentFio,
-      score: quizScore,
-      total,
-      percent,
-      grade,
-      dateClient: new Date().toLocaleString("ru-RU")
-    });
-    saveMsg.textContent = res.saved
-      ? "Результат успешно сохранен в Firebase Firestore!"
-      : `Локальный режим (не сохранено в облако): ${res.reason}`;
-  }
-}
 
 function applyTheme(theme) {
   const isLight = theme === "light";
@@ -823,6 +726,7 @@ applyTheme(localStorage.getItem("kbp_theme") || "dark");
 renderPostings();
 renderStaticData();
 calculatePayroll();
+renderLevelCards();
 
 const LEGAL_DOCS = [
   {
