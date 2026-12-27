@@ -263,6 +263,21 @@ let currentLevel = 1;
 let quizIndex = 0;
 let quizScore = 0;
 let currentFio = "";
+let isQuizActive = false;
+
+function setQuizLock(active) {
+  isQuizActive = active;
+  document.body.classList.toggle("quiz-locked", active);
+
+  const searchInput = document.getElementById("globalSearch");
+  if (searchInput) {
+    searchInput.disabled = active;
+    if (active) {
+      searchInput.value = "";
+      document.getElementById("searchResults")?.classList.add("hidden");
+    }
+  }
+}
 
 function getProgressMap() {
   try {
@@ -372,6 +387,7 @@ function startQuiz(levelOverride = null) {
   document.getElementById("quizStartCard").classList.add("hidden");
   document.getElementById("quizResultCard").classList.add("hidden");
   document.getElementById("quizBody").classList.remove("hidden");
+  setQuizLock(true);
   renderQuestion();
 }
 
@@ -380,6 +396,7 @@ function retryCurrentLevel() {
 }
 
 function exitQuizToLevels() {
+  setQuizLock(false);
   document.getElementById("quizBody").classList.add("hidden");
   document.getElementById("quizResultCard").classList.add("hidden");
   document.getElementById("quizStartCard").classList.remove("hidden");
@@ -443,6 +460,7 @@ async function nextQuestion() {
   }
 
   document.getElementById("quizBody").classList.add("hidden");
+  setQuizLock(false);
   document.getElementById("quizResultCard").classList.remove("hidden");
 
   const total = questions.length;
@@ -496,6 +514,10 @@ async function nextQuestion() {
 
 // --- Навигация ---
 function switchTab(tabId) {
+  if (isQuizActive && tabId !== "quiz") {
+    alert("Сначала заверши тест или нажми «← К уровням», чтобы перейти в другие разделы.");
+    return;
+  }
   document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
   document.getElementById(`tab-${tabId}`)?.classList.add("active");
@@ -550,6 +572,7 @@ function renderStaticData() {
 
 // --- Живой поиск ---
 document.getElementById("globalSearch").addEventListener("input", (e) => {
+  if (isQuizActive) return;
   const q = e.target.value.trim().toLowerCase();
   const box = document.getElementById("searchResults");
   if (!q) {
@@ -919,6 +942,10 @@ const videoNavToggle = document.getElementById("videoNavToggle");
 const videoSubBtns = document.querySelectorAll("#videoSubmenu .nav-subbtn");
 
 function openVideosTab(cat = "all") {
+  if (isQuizActive) {
+    alert("Сначала заверши тест или нажми «← К уровням», чтобы перейти в другие разделы.");
+    return;
+  }
   activeVideoIndex = null;
 
   document.querySelectorAll(".tab-panel").forEach((el) => el.classList.remove("active"));
@@ -942,6 +969,10 @@ function openVideosTab(cat = "all") {
 
 if (videoNavToggle && videoNavGroup) {
   videoNavToggle.addEventListener("click", () => {
+    if (isQuizActive) {
+      alert("Сначала заверши тест или нажми «← К уровням», чтобы перейти в другие разделы.");
+      return;
+    }
     const isOpen = videoNavGroup.classList.toggle("open");
     videoNavToggle.setAttribute("aria-expanded", String(isOpen));
     if (isOpen) {
@@ -953,6 +984,10 @@ if (videoNavToggle && videoNavGroup) {
 
 videoSubBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
+    if (isQuizActive) {
+      alert("Сначала заверши тест или нажми «← К уровням», чтобы перейти в другие разделы.");
+      return;
+    }
     videoNavGroup?.classList.add("open");
     videoNavToggle?.setAttribute("aria-expanded", "true");
     openVideosTab(btn.dataset.vcat);
@@ -962,6 +997,10 @@ videoSubBtns.forEach((btn) => {
 // Подменяем switchTab безопасно (без рекурсии)
 const baseSwitchTab = switchTab;
 window.switchTab = function (tabId) {
+  if (isQuizActive && tabId !== "quiz") {
+    alert("Сначала заверши тест или нажми «← К уровням», чтобы перейти в другие разделы.");
+    return;
+  }
   if (tabId === "videos") {
     videoNavGroup?.classList.add("open");
     videoNavToggle?.setAttribute("aria-expanded", "true");
