@@ -432,3 +432,11 @@ body.light-theme .code-badge {
 .level-card.locked .level-badge {
   background: rgba(148, 163, 184, 0.18);
 }
+/* Режим активного теста — блокируем меню и поиск */
+body.quiz-locked .nav-btn:not([data-tab="quiz"]),
+body.quiz-locked .nav-subbtn,
+body.quiz-locked #globalSearch {
+  opacity: 0.45;
+  pointer-events: none;
+  cursor: not-allowed;
+}
