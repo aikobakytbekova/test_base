@@ -57,9 +57,11 @@
           <input type="text" id="globalSearch" placeholder="Поиск по проводкам, счетам (1315, 3241), спецификам (111, 414)..." />
         </div>
         <div class="kpi-chips">
-          <span class="chip">МРП: 4 325 ₸</span>
-          <span class="chip">БДО: 17 697 ₸</span>
-          <span class="chip">30 МРП: 129 750 ₸</span>
+          <button type="button" class="btn btn-theme" id="yearToggleBtn" onclick="toggleRateYear()">Показать 2027 ⇄</button>
+          <span class="chip" id="chipMrp">МРП (2026): 4 325 ₸</span>
+          <span class="chip" id="chipMzp">МЗП (2026): 85 000 ₸</span>
+          <span class="chip" id="chipBdo">БДО (2026): 17 697 ₸</span>
+          <span class="chip" id="chipDed30">30 МРП (2026): 129 750 ₸</span>
           <button type="button" class="btn btn-theme" id="themeToggle" onclick="toggleTheme()">Светлая тема</button>
         </div>
       </header>
@@ -99,14 +101,18 @@
             <p>Ответь на 30 вопросов. Проходной порог для уверенной «четверки» — <b>70%</b> (21 из 30). Результат уйдет в базу.</p>
           </div>
         </div>
-<h2 class="section-title">Ключевые памятки стажеру</h2>
+
+        <h2 class="section-title">Ключевые памятки стажеру</h2>
         <div class="grid-3">
           <div class="card">
             <h3>Памятка по показателям и лимитам</h3>
             <ul class="clean-list">
-              <li><b>БДО (базовый должностной оклад):</b> 17 697 ₸</li>
-              <li><b>МРП:</b> 4 325 ₸ (вычет 30 МРП = 129 750 ₸)</li>
-              <li><b>Больничный лист:</b> максимум 25 МРП в месяц (108 125 ₸); при производственной травме — без лимита.</li>
+              <li><b>БДО (базовый должностной оклад):</b> <span id="memBdo">17 697 ₸ (2026)</span></li>
+              <li><b>МЗП:</b> <span id="memMzp">85 000 ₸ (2026)</span></li>
+              <li><b>МРП:</b> <span id="memMrp">4 325 ₸ (2026, вычет 30 МРП = 129 750 ₸)</span></li>
+              <li><b>ОПВР:</b> <span id="memOpvr">3,5% (2 975–148 750 ₸/мес)</span></li>
+              <li><b>Ориентиры по году:</b> <span id="memLimits">НДС порог 43 250 000 ₸, упрощёнка лимит 2 595 000 000 ₸, единый платёж 24,8%, СО 4 250–29 750 ₸</span></li>
+              <li><b>Больничный лист:</b> максимум 25 МРП в месяц; при производственной травме — без лимита.</li>
               <li><b>Отпуск (компенсация):</b> техперсонал — 2 дня/мес., госслужащие — 2,5 дня/мес.</li>
               <li><b>Аванс:</b> не должен превышать 50% от оклада.</li>
               <li><b>Депозит поставщика (КСН):</b> 3%.</li>
@@ -141,7 +147,7 @@
               <li>9 раздел — Забалансовые счета</li>
             </ul>
           </div>
-        </div>      
+        </div>
       </section>
 
       <!-- Вкладка: Проводки -->
@@ -214,9 +220,9 @@
         </div>
         <div class="grid-2">
           <div class="card">
-  <h3>Приказы РК (обязательно знать)</h3>
-  <ul class="clean-list doc-links" id="legalDocsList"></ul>
-</div>
+            <h3>Приказы РК (обязательно знать)</h3>
+            <ul class="clean-list doc-links" id="legalDocsList"></ul>
+          </div>
           <div class="card">
             <h3>Коды возвратов и проверки (К-2 / 1С)</h3>
             <ul class="clean-list">
@@ -269,12 +275,14 @@
           </div>
         </div>
       </section>
+
       <section id="tab-videos" class="tab-panel">
         <div class="panel-header">
           <h1 id="videoSectionTitle">Видеоинструкция — Все</h1>
         </div>
         <div class="grid-2" id="videosGrid"></div>
       </section>
+
       <!-- Вкладка: Калькулятор ЗП -->
       <section id="tab-calc" class="tab-panel">
         <div class="panel-header">
@@ -301,9 +309,16 @@
                 <option value="multi_mother">Многодетная мать с медалью</option>
               </select>
             </div>
+            <div class="form-group">
+              <label>Тип МРП для расчёта</label>
+              <select id="calcMrpMode" onchange="calculatePayroll()">
+                <option value="main" selected>Основной МРП (в 2027 — 4 693 ₸)</option>
+                <option value="special">Специальный МРП для соцвыплат (4 325 ₸)</option>
+              </select>
+            </div>
             <div class="checkbox-row">
               <label><input type="checkbox" id="calcUnion" /> Профсоюз (1%)</label>
-              <label><input type="checkbox" id="calcAmanat" /> Аманат (10% от МРП = 432,5 ₸)</label>
+              <label><input type="checkbox" id="calcAmanat" /> Аманат (10% от МРП)</label>
             </div>
             <button class="btn btn-primary w-full mt-16" onclick="calculatePayroll()">Рассчитать</button>
           </div>
@@ -313,6 +328,7 @@
           </div>
         </div>
       </section>
+
       <section class="tab-panel" id="tab-os-receipt">
         <div class="panel-header">
           <h1>Поступление ОС</h1>
@@ -378,7 +394,7 @@
       </section>
 
       <!-- Вкладка: Тест на 30 вопросов -->
-     <section id="tab-quiz" class="tab-panel">
+      <section id="tab-quiz" class="tab-panel">
         <div class="panel-header">
           <h1>Аттестация стажеров (3 уровня × 30 вопросов)</h1>
           <span class="chip">Условие перехода: строго 30/30</span>
