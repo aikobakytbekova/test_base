@@ -1126,3 +1126,227 @@ window.switchTab = function (tabId) {
 switchTab = window.switchTab;
 
 renderVideos("all");
+// --- Вход для наставника и экспорт журнала ---
+function openMentorLogin() {
+  document.getElementById("mentorLoginBox")?.classList.remove("hidden");
+  const errEl = document.getElementById("mentorAuthError");
+  if (errEl) errEl.textContent = "";
+}
+
+function closeMentorLogin() {
+  document.getElementById("mentorLoginBox")?.classList.add("hidden");
+}
+
+function setMentorUI(isMentor, email = "") {
+  document.getElementById("mentorBadge")?.classList.toggle("hidden", !isMentor);
+  document.getElementById("mentorExportBtn")?.classList.toggle("hidden", !isMentor);
+  document.getElementById("mentorLogoutBtn")?.classList.toggle("hidden", !isMentor);
+  document.getElementById("mentorJournalWrap")?.classList.toggle("hidden", !isMentor);
+  document.getElementById("mentorLoginBtn")?.classList.toggle("hidden", isMentor);
+  document.getElementById("mentorLockNotice")?.classList.toggle("hidden", isMentor);
+  document.getElementById("mentorLoginBox")?.classList.add("hidden");
+
+  const badge = document.getElementById("mentorBadge");
+  if (badge && email) badge.textContent = `Наставник: ${email}`;
+}
+window.setMentorUI = setMentorUI;
+
+async function mentorLogin() {
+  const email = document.getElementById("mentorEmail")?.value.trim() || "";
+  const pass = document.getElementById("mentorPassword")?.value || "";
+  const errEl = document.getElementById("mentorAuthError");
+  if (!email || !pass) {
+    if (errEl) errEl.textContent = "Введи email и пароль.";
+    return;
+  }
+
+  if (window.loginMentorFirebase) {
+    const res = await window.loginMentorFirebase(email, pass);
+    if (res.ok) {
+      setMentorUI(true, res.email || email);
+      if (window.loadLeaderboardFromFirebase) window.loadLeaderboardFromFirebase();
+    } else if (errEl) {
+      errEl.textContent = res.reason || "Неверный email или пароль.";
+    }
+  } else if (errEl) {
+    errEl.textContent = "Не подключен Firebase Auth в firebase-config.js.";
+  }
+}
+
+async function mentorLogout() {
+  if (window.logoutMentorFirebase) {
+    await window.logoutMentorFirebase();
+  }
+  setMentorUI(false);
+}
+
+function exportJournalCsv() {
+  const rows = [...document.querySelectorAll("#leaderboardBody tr")];
+  if (!rows.length) return;
+  const csv = ["ФИО;Уровень;Результат;Процент;Дата"];
+  rows.forEach((tr) => {
+    const cols = [...tr.querySelectorAll("td")].map((td) => td.textContent.trim().replace(/;/g, ","));
+    if (cols.length === 5) csv.push(cols.join(";"));
+  });
+  const blob = new Blob(["\uFEFF" + csv.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "journal_kbp.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+// --- Разбор ошибок, перемешивание вариантов и копирование проводок ---
+let quizAnswerLog = [];
+const shuffledOptionsMap = new Map();
+
+function shuffleQuestionOptions(level, qIndex, q) {
+  const key = `${level}:${qIndex}`;
+  if (shuffledOptionsMap.has(key)) {
+    return shuffledOptionsMap.get(key);
+  }
+  const indices = q.opts.map((_, idx) => idx);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+  const mapped = {
+    opts: indices.map((origIdx) => q.opts[origIdx]),
+    correctIdx: indices.indexOf(q.a)
+  };
+  shuffledOptionsMap.set(key, mapped);
+  return mapped;
+}
+
+function renderMistakesReview() {
+  const card = document.getElementById("quizResultCard");
+  if (!card) return;
+
+  let box = document.getElementById("quizMistakesBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "quizMistakesBox";
+    box.className = "mt-16";
+    card.appendChild(box);
+  }
+
+  const mistakes = quizAnswerLog.filter((item) => !item.isCorrect);
+  if (!mistakes.length) {
+    box.innerHTML = `<div class="quiz-feedback">Ошибок нет — все вопросы решены верно!</div>`;
+    return;
+  }
+
+  box.innerHTML = `
+    <h3>Работа над ошибками (${mistakes.length})</h3>
+    <ul class="clean-list mt-8">
+      ${mistakes.map((m, i) => `
+        <li>
+          <b>${i + 1}. [${m.cat}] ${m.q}</b><br/>
+          <span class="muted">Ваш ответ: ${m.userAnswer} · Правильно: <b>${m.correctAnswer}</b></span>
+        </li>
+      `).join("")}
+    </ul>
+  `;
+}
+
+function copyPostingLine(text, btn) {
+  const done = () => {
+    const old = btn.textContent;
+    btn.textContent = "✓";
+    setTimeout(() => (btn.textContent = old), 1200);
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(() => {});
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } finally { ta.remove(); }
+  }
+}
+
+// Делегирование для кнопок копирования проводок в таблице
+document.getElementById("postingsTableBody")?.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-copy-posting]");
+  if (!btn) return;
+  copyPostingLine(btn.dataset.copyPosting, btn);
+});
+
+// Переопределяем startQuiz с очисткой лога и перемешивания
+const _baseStartQuiz = startQuiz;
+startQuiz = function (levelOverride = null) {
+  quizAnswerLog = [];
+  shuffledOptionsMap.clear();
+  const box = document.getElementById("quizMistakesBox");
+  if (box) box.innerHTML = "";
+  _baseStartQuiz(levelOverride);
+};
+
+// Переопределяем renderQuestion с перемешанными вариантами
+renderQuestion = function () {
+  const levelData = QUIZ_LEVELS[currentLevel];
+  const q = levelData.questions[quizIndex];
+  const shuffled = shuffleQuestionOptions(currentLevel, quizIndex, q);
+
+  document.getElementById("quizLevelBadge").textContent = levelData.title;
+  document.getElementById("quizCounter").textContent = `Вопрос ${quizIndex + 1} из ${levelData.questions.length}`;
+  document.getElementById("quizLiveScore").textContent = `Верно: ${quizScore}`;
+  document.getElementById("quizProgressFill").style.width = `${(quizIndex / levelData.questions.length) * 100}%`;
+  document.getElementById("quizCategory").textContent = q.cat;
+  document.getElementById("quizQuestion").textContent = q.q;
+  document.getElementById("quizFeedback").classList.add("hidden");
+  document.getElementById("quizNextBtn").classList.add("hidden");
+
+  const optsDiv = document.getElementById("quizOptions");
+  optsDiv.innerHTML = shuffled.opts.map(
+    (opt, idx) => `<button type="button" class="quiz-opt" onclick="selectAnswer(${idx})">${opt}</button>`
+  ).join("");
+};
+
+// Переопределяем selectAnswer с записью ответа в лог
+selectAnswer = function (idx) {
+  const q = QUIZ_LEVELS[currentLevel].questions[quizIndex];
+  const shuffled = shuffleQuestionOptions(currentLevel, quizIndex, q);
+  const buttons = document.querySelectorAll(".quiz-opt");
+  buttons.forEach((b) => (b.disabled = true));
+
+  const isCorrect = idx === shuffled.correctIdx;
+  const fb = document.getElementById("quizFeedback");
+
+  if (isCorrect) {
+    quizScore++;
+    buttons[idx].classList.add("correct");
+    fb.textContent = "Верно! Отличная работа.";
+  } else {
+    buttons[idx].classList.add("wrong");
+    buttons[shuffled.correctIdx].classList.add("correct");
+    fb.textContent = `Неверно. Правильный ответ: ${shuffled.opts[shuffled.correctIdx]}`;
+  }
+
+  quizAnswerLog[quizIndex] = {
+    cat: q.cat,
+    q: q.q,
+    userAnswer: shuffled.opts[idx] ?? "—",
+    correctAnswer: shuffled.opts[shuffled.correctIdx],
+    isCorrect
+  };
+
+  fb.classList.remove("hidden");
+  document.getElementById("quizLiveScore").textContent = `Верно: ${quizScore}`;
+  document.getElementById("quizNextBtn").classList.remove("hidden");
+  document.getElementById("quizNextBtn").textContent =
+    quizIndex === QUIZ_LEVELS[currentLevel].questions.length - 1 ? "Завершить уровень" : "Следующий вопрос →";
+};
+
+// Показываем разбор ошибок после завершения уровня
+const _baseNextQuestion = nextQuestion;
+nextQuestion = async function () {
+  const isLast = quizIndex >= QUIZ_LEVELS[currentLevel].questions.length - 1;
+  await _baseNextQuestion();
+  if (isLast) {
+    renderMistakesReview();
+  }
+};
