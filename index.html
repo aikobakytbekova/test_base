@@ -460,16 +460,45 @@
           </div>
         </div>
 
-        <!-- Последние результаты из Firebase -->
+        <!-- Последние результаты из Firebase (только для наставника) -->
         <div class="card mt-16">
-          <h3>Журнал последних прохождений (Firebase)</h3>
-          <div class="table-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <h3>Журнал последних прохождений (Firebase)</h3>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span class="chip hidden" id="mentorBadge">Наставник: вход выполнен</span>
+              <button type="button" class="btn btn-secondary" id="mentorLoginBtn" onclick="openMentorLogin()">Вход для наставника</button>
+              <button type="button" class="btn btn-secondary hidden" id="mentorExportBtn" onclick="exportJournalCsv()">⬇ Экспорт CSV</button>
+              <button type="button" class="btn btn-secondary hidden" id="mentorLogoutBtn" onclick="mentorLogout()">Выйти</button>
+            </div>
+          </div>
+
+          <div id="mentorLockNotice" class="muted mt-16">
+            Журнал прохождений скрыт. Наставнику нужно войти, чтобы видеть таблицу результатов.
+          </div>
+
+          <div id="mentorLoginBox" class="hidden mt-16" style="max-width:420px;display:flex;flex-direction:column;gap:10px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Email наставника</label>
+              <input type="email" id="mentorEmail" placeholder="mentor@kbp.kz" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Пароль</label>
+              <input type="password" id="mentorPassword" placeholder="Введите пароль" />
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-primary" onclick="mentorLogin()">Войти</button>
+              <button type="button" class="btn btn-secondary" onclick="closeMentorLogin()">Отмена</button>
+            </div>
+            <span class="muted" id="mentorAuthError"></span>
+          </div>
+
+          <div id="mentorJournalWrap" class="table-wrap hidden mt-16">
             <table class="data-table compact">
               <thead>
                 <tr><th>ФИО</th><th>Уровень</th><th>Результат</th><th>Процент</th><th>Дата</th></tr>
               </thead>
               <tbody id="leaderboardBody">
-                <tr><td colspan="5" class="muted">Подключи Firebase в файле firebase-config.js, чтобы видеть историю прохождений.</td></tr>
+                <tr><td colspan="5" class="muted">Загрузка журнала...</td></tr>
               </tbody>
             </table>
           </div>
