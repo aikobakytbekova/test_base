@@ -808,17 +808,17 @@ function renderReceiptSections() {
 renderReceiptSections();
 
 const OS_DOWNLOAD_DOCS = [
-  { title: "Инструкция КБП ОС и НМА", file: "docs/instrukciya-kbp-os-nma.docx" },
-  { title: "Перемещение ОС", file: "docs/peremeshchenie-os.docx" },
-  { title: "Корректировка параметров учета ОС", file: "docs/korrektirovka-os.docx" },
-  { title: "Списание ОС", file: "docs/spisanie-os.docx" }
+  { title: "Инструкция КБП ОС и НМА", file: "docsinstrukciya-kbp-os-nma.docx" },
+  { title: "Перемещение ОС", file: "docsperemeshchenie-os.docx" },
+  { title: "Корректировка параметров учета ОС", file: "docskorrektirovka-os.docx" },
+  { title: "Списание ОС", file: "docsspisanie-os.docx" }
 ];
 
 const TMZ_DOWNLOAD_DOCS = [
-  { title: "Поступление ТМЗ (Склад)", file: "docs/instrukciya-sklad-postuplenie.docx" },
-  { title: "Перемещение ТМЗ", file: "docs/peremeshchenie-tmz.docx" },
-  { title: "Выбытие ТМЗ", file: "docs/vybytie-tmz.docx" },
-  { title: "Акт сверки взаиморасчетов", file: "docs/akt-sverki.docx" }
+  { title: "Поступление ТМЗ (Склад)", file: "docsinstrukciya-sklad-postuplenie.docx" },
+  { title: "Перемещение ТМЗ", file: "docsperemeshchenie-tmz.docx" },
+  { title: "Выбытие ТМЗ", file: "docsvybytie-tmz.docx" },
+  { title: "Акт сверки взаиморасчетов", file: "docsakt-sverki.docx" }
 ];
 
 function renderReceiptDownloads() {
