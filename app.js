@@ -1,5 +1,49 @@
-const MRP = 4325;
-const DEDUCTION_30MRP = 30 * MRP; // 129 750 тг
+const RATES_BY_YEAR = {
+  "2026": {
+    label: "2026",
+    mrpMain: 4325,
+    mrpSpecial: 4325,
+    mzp: 85000,
+    bdo: 17697,
+    soMin: 4250,
+    soMax: 29750,
+    opvrRate: 0.035,
+    opvrMin: 2975,
+    opvrMax: 148750,
+    ipPay: 21675,
+    unifiedPay: "24,8%",
+    vatThreshold: 10000 * 4325,
+    simplifiedLimit: 600000 * 4325
+  },
+  "2027": {
+    label: "2027",
+    mrpMain: 4693,
+    mrpSpecial: 4325,
+    mzp: 110000,
+    bdo: 17697,
+    soMin: 5500,
+    soMax: 38500,
+    opvrRate: 0.045,
+    opvrMin: 4950,
+    opvrMax: 247500,
+    ipPay: 29150,
+    unifiedPay: "25,8% (ИПН 7%, ОПВР 17,4%)",
+    vatThreshold: 46930000,
+    simplifiedLimit: 2815800000
+  }
+};
+
+let activeRateYear = localStorage.getItem("kbp_rate_year") || "2026";
+if (!RATES_BY_YEAR[activeRateYear]) activeRateYear = "2026";
+
+let MRP = RATES_BY_YEAR[activeRateYear].mrpMain;
+let MRP_SPECIAL = RATES_BY_YEAR[activeRateYear].mrpSpecial;
+let DEDUCTION_30MRP = 30 * MRP;
+
+function getActiveMrp(mode = "main") {
+  const cfg = RATES_BY_YEAR[activeRateYear] || RATES_BY_YEAR["2026"];
+  return mode === "special" ? cfg.mrpSpecial : cfg.mrpMain;
+}
 
 // 1. База проводок
 const POSTINGS = [
@@ -598,6 +642,11 @@ document.getElementById("globalSearch").addEventListener("input", (e) => {
 
 // --- Калькулятор ЗП ---
 function calculatePayroll() {
+  const cfg = RATES_BY_YEAR[activeRateYear] || RATES_BY_YEAR["2026"];
+  const mrpMode = document.getElementById("calcMrpMode")?.value || "main";
+  const activeMrp = getActiveMrp(mrpMode);
+  const deduction30 = 30 * activeMrp;
+
   const salary = Math.max(0, Number(document.getElementById("calcSalary").value) || 0);
   const cat = document.getElementById("calcCategory").value;
   const useUnion = document.getElementById("calcUnion").checked;
@@ -612,37 +661,99 @@ function calculatePayroll() {
 
   const opv = noOPV ? 0 : salary * 0.1;
   const vosms = noVOSMS ? 0 : salary * 0.02;
-  const ipnBase = Math.max(0, salary - opv - vosms - DEDUCTION_30MRP);
+  const ipnBase = Math.max(0, salary - opv - vosms - deduction30);
   const ipn = ipnExempt ? 0 : ipnBase * 0.1;
   const union = useUnion ? salary * 0.01 : 0;
-  const amanat = useAmanat ? MRP * 0.1 : 0;
+  const amanat = useAmanat ? activeMrp * 0.1 : 0;
 
   const net = Math.max(0, salary - opv - vosms - ipn - union - amanat);
 
-  const so = noSO ? 0 : Math.max(0, salary - opv) * 0.05;
+  const rawSo = noSO ? 0 : Math.max(0, salary - opv) * 0.05;
+  const so = rawSo === 0 ? 0 : Math.min(cfg.soMax, Math.max(cfg.soMin, rawSo));
+
   const sn = Math.max(0, salary - opv - vosms) * 0.06;
   const oosms = noOOSMS ? 0 : salary * 0.03;
-  const opvr = noOPVR ? 0 : salary * 0.035;
+
+  const rawOpvr = noOPVR ? 0 : salary * cfg.opvrRate;
+  const opvr = rawOpvr === 0 ? 0 : Math.min(cfg.opvrMax, Math.max(cfg.opvrMin, rawOpvr));
 
   const fmt = (n) => n.toLocaleString("ru-RU", { maximumFractionDigits: 2 }) + " ₸";
+  const opvrPct = (cfg.opvrRate * 100).toFixed(1).replace(".", ",");
 
   document.getElementById("calcOutput").innerHTML = `
-    <h3>Результат расчета</h3>
+    <h3>Результат расчета (${cfg.label})</h3>
     <ul class="clean-list mt-16">
       <li><b>На руки (к выплате):</b> <span class="code-badge">${fmt(net)}</span></li>
       <li>ОПВ (10%): ${fmt(opv)}</li>
       <li>ВОСМС (2%): ${fmt(vosms)}</li>
-      <li>ИПН (10% с учетом вычета 30 МРП): ${fmt(ipn)} ${ipnExempt ? "(льгота по году)" : ""}</li>
+      <li>ИПН (10%, вычет 30 МРП = ${fmt(deduction30)}): ${fmt(ipn)} ${ipnExempt ? "(льгота по году)" : ""}</li>
       ${useUnion ? `<li>Профсоюз (1%): ${fmt(union)}</li>` : ""}
-      ${useAmanat ? `<li>Аманат (10% от МРП): ${fmt(amanat)}</li>` : ""}
+      ${useAmanat ? `<li>Аманат (10% от ${fmt(activeMrp)}): ${fmt(amanat)}</li>` : ""}
     </ul>
     <h3 class="mt-16">Налоги и отчисления работодателя</h3>
     <ul class="clean-list mt-16">
       <li>СН (6%): ${fmt(sn)}</li>
-      <li>СО (5%): ${fmt(so)}</li>
+      <li>СО (5%, лимит ${fmt(cfg.soMin)}–${fmt(cfg.soMax)}): ${fmt(so)}</li>
       <li>ООСМС (3%): ${fmt(oosms)}</li>
-      <li>ОПВР (3,5%): ${fmt(opvr)}</li>
+      <li>ОПВР (${opvrPct}%, лимит ${fmt(cfg.opvrMin)}–${fmt(cfg.opvrMax)}): ${fmt(opvr)}</li>
     </ul>`;
+}
+
+// --- Переключатель ставок 2026 / 2027 ---
+function applyRatesUI() {
+  const cfg = RATES_BY_YEAR[activeRateYear] || RATES_BY_YEAR["2026"];
+  MRP = cfg.mrpMain;
+  MRP_SPECIAL = cfg.mrpSpecial;
+  DEDUCTION_30MRP = 30 * MRP;
+
+  const fmt = (n) => n.toLocaleString("ru-RU") + " ₸";
+  const btn = document.getElementById("yearToggleBtn");
+  if (btn) {
+    btn.textContent = activeRateYear === "2026" ? "Показать 2027 ⇄" : "Показать 2026 ⇄";
+  }
+
+  const chipMrp = document.getElementById("chipMrp");
+  const chipMzp = document.getElementById("chipMzp");
+  const chipBdo = document.getElementById("chipBdo");
+  const chipDed30 = document.getElementById("chipDed30");
+
+  if (chipMrp) {
+    chipMrp.textContent = activeRateYear === "2027"
+      ? `МРП (2027): ${fmt(cfg.mrpMain)} / спец. ${fmt(cfg.mrpSpecial)}`
+      : `МРП (2026): ${fmt(cfg.mrpMain)}`;
+  }
+  if (chipMzp) chipMzp.textContent = `МЗП (${cfg.label}): ${fmt(cfg.mzp)}`;
+  if (chipBdo) chipBdo.textContent = `БДО (${cfg.label}): ${fmt(cfg.bdo)}`;
+  if (chipDed30) chipDed30.textContent = `30 МРП (${cfg.label}): ${fmt(DEDUCTION_30MRP)}`;
+
+  const memBdo = document.getElementById("memBdo");
+  const memMzp = document.getElementById("memMzp");
+  const memMrp = document.getElementById("memMrp");
+  const memOpvr = document.getElementById("memOpvr");
+  const memLimits = document.getElementById("memLimits");
+
+  if (memBdo) memBdo.textContent = `${fmt(cfg.bdo)} (${cfg.label})`;
+  if (memMzp) memMzp.textContent = `${fmt(cfg.mzp)} (${cfg.label})`;
+  if (memMrp) {
+    memMrp.textContent = activeRateYear === "2027"
+      ? `основной ${fmt(cfg.mrpMain)}, спец. для соцвыплат ${fmt(cfg.mrpSpecial)} (30 МРП = ${fmt(DEDUCTION_30MRP)})`
+      : `${fmt(cfg.mrpMain)} (2026, вычет 30 МРП = ${fmt(DEDUCTION_30MRP)})`;
+  }
+  if (memOpvr) {
+    const opvrPct = (cfg.opvrRate * 100).toFixed(1).replace(".", ",");
+    memOpvr.textContent = `${opvrPct}% (${fmt(cfg.opvrMin)}–${fmt(cfg.opvrMax)}/мес)`;
+  }
+  if (memLimits) {
+    memLimits.textContent = `НДС порог ${fmt(cfg.vatThreshold)}, упрощёнка лимит ${fmt(cfg.simplifiedLimit)}, единый платёж ${cfg.unifiedPay}, СО ${fmt(cfg.soMin)}–${fmt(cfg.soMax)}`;
+  }
+
+  calculatePayroll();
+}
+
+function toggleRateYear() {
+  activeRateYear = activeRateYear === "2026" ? "2027" : "2026";
+  localStorage.setItem("kbp_rate_year", activeRateYear);
+  applyRatesUI();
 }
 
 // --- Разделы: Поступление ОС и Поступление ТМЗ ---
@@ -695,18 +806,19 @@ function renderReceiptSections() {
 }
 
 renderReceiptSections();
+
 const OS_DOWNLOAD_DOCS = [
-  { title: "Инструкция КБП ОС и НМА", file: "docsinstrukciya-kbp-os-nma.docx" },
-  { title: "Перемещение ОС", file: "docsperemeshchenie-os.docx" },
-  { title: "Корректировка параметров учета ОС", file: "docskorrektirovka-os.docx" },
-  { title: "Списание ОС", file: "docsspisanie-os.docx" }
+  { title: "Инструкция КБП ОС и НМА", file: "docs/instrukciya-kbp-os-nma.docx" },
+  { title: "Перемещение ОС", file: "docs/peremeshchenie-os.docx" },
+  { title: "Корректировка параметров учета ОС", file: "docs/korrektirovka-os.docx" },
+  { title: "Списание ОС", file: "docs/spisanie-os.docx" }
 ];
 
 const TMZ_DOWNLOAD_DOCS = [
-  { title: "Поступление ТМЗ (Склад)", file: "docsinstrukciya-sklad-postuplenie.docx" },
-  { title: "Перемещение ТМЗ", file: "docsperemeshchenie-tmz.docx" },
-  { title: "Выбытие ТМЗ", file: "docsvybytie-tmz.docx" },
-  { title: "Акт сверки взаиморасчетов", file: "docsakt-sverki.docx" }
+  { title: "Поступление ТМЗ (Склад)", file: "docs/instrukciya-sklad-postuplenie.docx" },
+  { title: "Перемещение ТМЗ", file: "docs/peremeshchenie-tmz.docx" },
+  { title: "Выбытие ТМЗ", file: "docs/vybytie-tmz.docx" },
+  { title: "Акт сверки взаиморасчетов", file: "docs/akt-sverki.docx" }
 ];
 
 function renderReceiptDownloads() {
@@ -726,7 +838,6 @@ function renderReceiptDownloads() {
 }
 
 renderReceiptDownloads();
-
 
 function applyTheme(theme) {
   const isLight = theme === "light";
@@ -748,8 +859,8 @@ applyTheme(localStorage.getItem("kbp_theme") || "dark");
 // Старт
 renderPostings();
 renderStaticData();
-calculatePayroll();
 renderLevelCards();
+applyRatesUI();
 
 const LEGAL_DOCS = [
   {
