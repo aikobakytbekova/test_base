@@ -9,6 +9,12 @@ import {
   limit,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 // ВСТАВЬ СВОИ КЛЮЧИ ИЗ FIREBASE CONSOLE
 const firebaseConfig = {
@@ -22,6 +28,7 @@ const firebaseConfig = {
 };
 
 let db = null;
+let auth = null;
 const dot = document.getElementById("fbStatusDot");
 const statusText = document.getElementById("fbStatusText");
 
@@ -29,15 +36,40 @@ if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_")) {
   try {
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);
-    dot.classList.add("online");
-    statusText.textContent = "Firebase: подключен";
+    auth = getAuth(app);
+    if (dot) dot.classList.add("online");
+    if (statusText) statusText.textContent = "Firebase: подключен";
   } catch (err) {
     console.error("Ошибка инициализации Firebase:", err);
-    statusText.textContent = "Firebase: ошибка";
+    if (statusText) statusText.textContent = "Firebase: ошибка";
   }
-} else {
+} else if (statusText) {
   statusText.textContent = "Firebase: демо-режим";
 }
+
+// Вход наставника (Email / Password)
+window.loginMentorFirebase = async function (email, password) {
+  if (!auth) {
+    return { ok: false, reason: "Firebase Auth не инициализирован" };
+  }
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    return { ok: true, email: cred.user.email };
+  } catch (err) {
+    console.error("Ошибка входа наставника:", err);
+    return { ok: false, reason: err.message };
+  }
+};
+
+// Выход наставника
+window.logoutMentorFirebase = async function () {
+  if (!auth) return;
+  try {
+    await signOut(auth);
+  } catch (err) {
+    console.error("Ошибка выхода наставника:", err);
+  }
+};
 
 // Сохранение результата теста в коллекцию quiz_results
 window.saveQuizResultToFirebase = async function (payload) {
@@ -49,7 +81,9 @@ window.saveQuizResultToFirebase = async function (payload) {
       ...payload,
       createdAt: serverTimestamp()
     });
-    await window.loadLeaderboardFromFirebase();
+    if (auth?.currentUser) {
+      await window.loadLeaderboardFromFirebase();
+    }
     return { saved: true };
   } catch (err) {
     console.error("Ошибка записи в Firestore:", err);
@@ -57,10 +91,14 @@ window.saveQuizResultToFirebase = async function (payload) {
   }
 };
 
-// Загрузка последних 20 результатов
+// Загрузка последних 20 результатов (только для авторизованного наставника)
 window.loadLeaderboardFromFirebase = async function () {
   const tbody = document.getElementById("leaderboardBody");
   if (!db || !tbody) return;
+  if (!auth?.currentUser) {
+    tbody.innerHTML = `<tr><td colspan="5" class="muted">Войдите как наставник, чтобы просмотреть журнал.</td></tr>`;
+    return;
+  }
   try {
     const q = query(
       collection(db, "quiz_results"),
@@ -78,20 +116,36 @@ window.loadLeaderboardFromFirebase = async function () {
       const dateStr = d.createdAt?.toDate
         ? d.createdAt.toDate().toLocaleString("ru-RU")
         : d.dateClient || "—";
+      const levelLabel = d.level ? `Уровень ${d.level}` : "—";
       tbody.innerHTML += `
         <tr>
-          <td>${d.fio}</td>
-          <td>${d.score} / ${d.total}</td>
-          <td>${d.percent}%</td>
-          <td><b>${d.grade}</b></td>
+          <td>${d.fio || "—"}</td>
+          <td>${levelLabel}</td>
+          <td>${d.score ?? 0} / ${d.total ?? 30}</td>
+          <td>${d.percent ?? 0}%</td>
           <td>${dateStr}</td>
         </tr>`;
     });
   } catch (err) {
     console.error("Ошибка чтения Firestore:", err);
+    tbody.innerHTML = `<tr><td colspan="5" class="muted">Нет доступа к журналу или ошибка загрузки.</td></tr>`;
   }
 };
 
-window.addEventListener("DOMContentLoaded", () => {
-  window.loadLeaderboardFromFirebase();
-});
+if (auth) {
+  onAuthStateChanged(auth, (user) => {
+    if (dot) dot.classList.add("online");
+    if (user) {
+      if (statusText) statusText.textContent = `Firebase: ${user.email}`;
+      if (typeof window.setMentorUI === "function") window.setMentorUI(true, user.email);
+      window.loadLeaderboardFromFirebase();
+    } else {
+      if (statusText) statusText.textContent = "Firebase: гость";
+      if (typeof window.setMentorUI === "function") window.setMentorUI(false);
+      const tbody = document.getElementById("leaderboardBody");
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">Журнал скрыт. Войдите как наставник.</td></tr>`;
+      }
+    }
+  });
+}
